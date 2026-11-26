@@ -83,6 +83,8 @@ export type ModelKind =
 export type WasteItem = {
   id: string;
   displayName: string;
+  /** Nominative name and oblique form used before को (including plural endings). */
+  spokenHindi: { name: string; object: string };
   category: WasteCategory;
   model: ModelKind;
   explanation: string;
@@ -101,6 +103,7 @@ export type BinDefinition = {
   symbol: string;
   acceptedCategories: WasteCategory[];
   colorName: string;
+  spokenColorHi: string;
   examples: string[];
   note: string;
 };
@@ -132,7 +135,16 @@ export type Feedback = {
   message: string;
 };
 
+export type RunIdentity = {
+  id: string;
+  registrationId?: string;
+  pendingRegistrationId?: string;
+  achievementSaved?: boolean;
+  invitationDismissed?: boolean;
+};
+
 export type SavedProgress = {
+  run?: RunIdentity;
   version: 1;
   completedChapters: string[];
   unlockedChapters: string[];
@@ -141,6 +153,9 @@ export type SavedProgress = {
 };
 
 export type GameSettings = {
+  hindiVoice?: { voiceURI: string; language: string };
+  language: 'en' | 'hi';
+  browserSpeechFallback: boolean;
   effects: boolean;
   narration: boolean;
   ambience: boolean;

@@ -71,3 +71,7 @@ Kitchen furniture, characters, bins and waste items are original geometry and ca
 - The first production bundle includes a separate Three.js chunk, but the game does not yet lazy-load chapters individually.
 - `test-results/` contains local browser verification screenshots after `npm run verify:browser`.
 - Character art is original stylised geometry. It has faces, hair, clothing and hands, but it is not a sculpted film-quality GLB. Blender is not available in this workspace, and the reviewed CC0 character packs are low-poly rather than the smooth animated style of the title image.
+
+## Chapter 1 narration
+
+English and Hindi draft captions, priority-aware recorded playback, and a local ElevenLabs Multilingual v2 generator are available. Start with the [five bilingual sample scripts](narration/CHAPTER_1_REVIEW.md) and follow the [review and generation guide](narration/README.md). Audio generation is gated on script approval and sample listening review. Credentials stay in the ignored `.env.narration.local`; browser speech is an opt-in fallback in Settings.

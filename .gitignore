@@ -6,3 +6,11 @@ dist
 coverage
 playwright-report
 test-results
+.env.*.local
+# Interrupted local narration writes
+public/audio/**/*.tmp
+# Local Firebase emulator output
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+.firebase/

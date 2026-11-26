@@ -20,6 +20,7 @@ export const binScheme: BinDefinition[] = [
     symbol: 'W',
     acceptedCategories: ['wet'],
     colorName: 'Green',
+    spokenColorHi: 'हरे',
     examples: [
       'Fruit and vegetable peels',
       'Leftover food and eggshells',
@@ -37,6 +38,7 @@ export const binScheme: BinDefinition[] = [
     symbol: 'D',
     acceptedCategories: ['dry'],
     colorName: 'Blue',
+    spokenColorHi: 'नीले',
     examples: [
       'Clean paper and cardboard',
       'Clean plastic packaging',
@@ -54,6 +56,7 @@ export const binScheme: BinDefinition[] = [
     symbol: 'S',
     acceptedCategories: ['sanitary'],
     colorName: 'Yellow',
+    spokenColorHi: 'पीले',
     examples: [
       'Used diapers and sanitary pads',
       'Used cleaning tissues',
@@ -71,6 +74,7 @@ export const binScheme: BinDefinition[] = [
     symbol: 'H',
     acceptedCategories: ['hazardous'],
     colorName: 'Red',
+    spokenColorHi: 'लाल',
     examples: [
       'Used batteries and electronics',
       'Cleaning chemicals, paint and insecticides',

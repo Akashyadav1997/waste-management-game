@@ -1,0 +1,28 @@
+import { afterEach, expect, it, vi } from 'vitest';
+
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+it('resumes effects during unlock and reports a rejected resume', async () => {
+  vi.resetModules();
+  const resume = vi.fn(() => Promise.reject(new Error('blocked')));
+  vi.stubGlobal('AudioContext', class { state = 'suspended'; resume = resume; });
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const { audioController } = await import('./audio');
+  audioController.unlock();
+  expect(resume).toHaveBeenCalledOnce();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(warn).toHaveBeenCalledWith(expect.stringContaining('effects resume failed'), expect.any(Error));
+});
+
+it('verifies that a resumed context actually reaches running', async () => {
+  vi.resetModules();
+  vi.stubGlobal('AudioContext', class {
+    state = 'suspended';
+    resume() { this.state = 'running'; return Promise.resolve(); }
+  });
+  const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+  const { audioController } = await import('./audio');
+  audioController.unlock();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(info).toHaveBeenCalledWith('[game audio] effects context running', { state: 'running' });
+});

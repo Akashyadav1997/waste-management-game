@@ -70,3 +70,54 @@ it('rejects hidden-round items and completes only after every chapter item is so
   useGameStore.getState().replayChapter('kitchen');
   expect(useGameStore.getState().completedItemIds).toEqual([]);
 });
+
+
+it('persists language and preserves preferences when starting a new game', () => {
+  useGameStore.getState().updateSettings({ language: 'hi', browserSpeechFallback: true });
+  useGameStore.getState().hydrate();
+  expect(useGameStore.getState().settings.language).toBe('hi');
+  useGameStore.getState().startNew();
+  expect(useGameStore.getState().settings).toMatchObject({ language: 'hi', browserSpeechFallback: true });
+  useGameStore.getState().resetProgress();
+});
+
+it('retains a completed guest run on skip/reload and isolates the next child', async () => {
+  const { loadProgress } = await import('./storage');
+  useGameStore.getState().resetProgress();
+  useGameStore.getState().startNew();
+  const firstRun = useGameStore.getState().run.id;
+  for (const chapter of chapters) {
+    useGameStore.getState().startChapter(chapter.id);
+    useGameStore.setState({ status: 'playing' });
+    for (const id of chapter.itemIds) useGameStore.getState().submitDestination(id, `${getWasteItem(id)!.category}-bin`);
+  }
+  expect(loadProgress().completedChapters).toHaveLength(6);
+  expect(loadProgress().run?.id).toBe(firstRun);
+  useGameStore.getState().goNext();
+  useGameStore.getState().dismissInvitation();
+  useGameStore.getState().hydrate();
+  useGameStore.getState().continueGame();
+  expect(useGameStore.getState().screen).toBe('complete');
+  expect(useGameStore.getState().run.invitationDismissed).toBe(true);
+  const id = useGameStore.getState().prepareRegistration();
+  expect(useGameStore.getState().prepareRegistration()).toBe(id);
+  useGameStore.getState().hydrate();
+  expect(useGameStore.getState().prepareRegistration()).toBe(id);
+  useGameStore.getState().acknowledgeAchievement(firstRun, id);
+  expect(loadProgress().run).toMatchObject({ registrationId: id, achievementSaved: true });
+  useGameStore.getState().startNew();
+  expect(useGameStore.getState().run.id).not.toBe(firstRun);
+  expect(useGameStore.getState().run.registrationId).toBeUndefined();
+  useGameStore.getState().acknowledgeAchievement(firstRun, id);
+  expect(useGameStore.getState().run.registrationId).toBeUndefined();
+});
+
+it('links only after an explicit start-as-participant action', () => {
+  const id = crypto.randomUUID();
+  useGameStore.getState().startRegisteredRun(id);
+  expect(useGameStore.getState().run.registrationId).toBe(id);
+  useGameStore.getState().hydrate();
+  expect(useGameStore.getState().run.registrationId).toBe(id);
+  useGameStore.getState().startNew();
+  expect(useGameStore.getState().run.registrationId).toBeUndefined();
+});

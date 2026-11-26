@@ -1,9 +1,12 @@
-import type { GameSettings, SavedProgress } from '../game/types';
+import { parseVoicePreference } from '../game/voicePreference';
+import type { GameSettings, SavedProgress, RunIdentity } from '../game/types';
 import { calculateUnlocked } from '../game/progression';
 
 export const STORAGE_KEY = 'waste-management-game:v1';
 
 export const defaultSettings: GameSettings = {
+  language: 'en',
+  browserSpeechFallback: false,
   effects: true,
   narration: true,
   ambience: false,
@@ -23,6 +26,16 @@ export function createDefaultSave(): SavedProgress {
   };
 }
 
+function parseRun(value: unknown): RunIdentity | undefined {
+  if (!value || typeof value !== 'object') return;
+  const run = value as RunIdentity;
+  const id = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9-]{36}$/.test(v);
+  if (!id(run.id)) return;
+  return { id: run.id, registrationId: id(run.registrationId) ? run.registrationId : undefined,
+    pendingRegistrationId: id(run.pendingRegistrationId) ? run.pendingRegistrationId : undefined,
+    achievementSaved: run.achievementSaved === true, invitationDismissed: run.invitationDismissed === true };
+}
+
 export function parseSavedProgress(raw: string | null): SavedProgress {
   if (!raw) return createDefaultSave();
   try {
@@ -40,12 +53,16 @@ export function parseSavedProgress(raw: string | null): SavedProgress {
     const completedChapters = parsed.completedChapters.filter((value): value is string => typeof value === 'string');
     return {
       version: 1,
+      run: parseRun(parsed.run),
       completedChapters,
       unlockedChapters: calculateUnlocked(completedChapters),
       lastChapterId: typeof parsed.lastChapterId === 'string' ? parsed.lastChapterId : undefined,
       settings: {
         ...defaultSettings,
         ...parsed.settings,
+        hindiVoice: parseVoicePreference(parsed.settings.hindiVoice),
+        language: parsed.settings.language === 'hi' ? 'hi' : 'en',
+        browserSpeechFallback: parsed.settings.browserSpeechFallback === true,
         effects:
           typeof (parsed.settings as Partial<GameSettings>).effects === 'boolean'
             ? (parsed.settings as Partial<GameSettings>).effects!

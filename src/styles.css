@@ -1665,3 +1665,302 @@ button:disabled {
   .completion-stats, .celebration .title-actions { justify-content: center; }
   .completed-journey ul { grid-template-columns: repeat(2, minmax(0, 1fr)); text-align: left; }
 }
+
+.language-toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid #e6d4b9;
+  border-radius: 999px;
+  background: #fff8ed;
+}
+.language-toggle button {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #57432e;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.language-toggle button[aria-pressed="true"] {
+  background: #496748;
+  color: white;
+}
+.language-toggle button:focus-visible {
+  outline: 3px solid #986620;
+  outline-offset: 2px;
+}
+.narration-status {
+  display: block;
+  color: #65523d;
+  font-size: 0.75rem;
+  margin-top: 5px;
+}
+@media (max-width: 600px) {
+  .top-bar { flex-wrap: wrap; gap: 8px; }
+  .top-bar-controls { margin-left: auto; }
+  .top-bar-branding { flex: 1; min-width: 120px; }
+}
+
+.landing-language {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0;
+}
+.landing-language > span, .landing-language > p {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+.hindi-voice-test { margin: 16px 0; padding: 12px; border: 1px solid #b9c9b3; border-radius: 12px; font-size: .85rem; }
+.hindi-voice-test button, .hindi-voice-test select { margin: 6px; padding: 8px; max-width: 100%; }
+
+/* Focused homepage hero refresh. */
+.title-shell .refreshed-hero {
+  padding: clamp(22px, 3vw, 40px);
+  gap: clamp(24px, 3vw, 44px);
+  border: 1px solid #dbe5d2;
+  border-radius: 30px;
+  background: linear-gradient(125deg, #fffdf5 30%, #edf5e5 100%);
+  box-shadow: 0 12px 36px #173b2d08;
+}
+.refreshed-hero .title-copy { min-width: 0; }
+.refreshed-hero .eyebrow-pill { font-size: .68rem; letter-spacing: .06em; padding: 8px 12px; box-shadow: none; }
+.hero-brand { margin: 4px 0 12px; color: #476052; font-size: 1rem; font-weight: 800; }
+.title-shell .refreshed-hero h1 { font-size: clamp(2.2rem, 3.8vw, 3.65rem); line-height: 1.09; letter-spacing: -.045em; margin-bottom: 20px; }
+.refreshed-hero h1 > span { color: #19733c; }
+.refreshed-hero .title-desc { max-width: 520px; font-size: 1.03rem; line-height: 1.65; }
+.title-shell .refreshed-hero .learning-summary { font-size: .78rem; margin: 4px 0 22px; line-height: 1.6; }
+.refreshed-hero .hero-encouragement { font-size: .8rem; color: #476052; margin: 18px 0 0; line-height: 1.5; }
+.refreshed-hero .landing-language { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid #dbe5d2; width: 100%; gap: 8px; }
+.refreshed-hero .landing-language > span { font-size: .75rem; }
+.refreshed-hero .landing-language > p { font-size: .78rem; line-height: 1.5; }
+.refreshed-hero .landing-language .secondary-button { padding: 8px 12px; font-size: .78rem; }
+.hero-voice-options { margin-top: 10px; color: #476052; font-size: .75rem; max-width: 100%; }
+.hero-voice-options summary { cursor: pointer; }
+.refreshed-hero .title-hero-frame { align-self: center; }
+.hero-art-caption { position: absolute; bottom: 12px; left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; background: #fffdf5f5; padding: 12px; border-radius: 16px; color: #173b2d; }
+.hero-art-caption > span { color: #19733c; font-size: 1.5rem; }
+.hero-art-caption strong, .hero-art-caption div > span { display: block; font-size: .75rem; line-height: 1.5; }
+.hero-art-caption div > span { font-size: .68rem; color: #476052; }
+@media (max-width: 700px) {
+  .title-shell .refreshed-hero { grid-template-columns: 1fr; padding: 24px 18px; text-align: center; }
+  .refreshed-hero .title-copy { align-items: center; }
+  .title-shell .refreshed-hero .title-actions, .refreshed-hero .landing-language { justify-content: center; }
+  .title-shell .refreshed-hero .title-hero-frame { justify-self: center; max-width: 280px; }
+  .hero-art-caption { text-align: left; }
+}
+
+/* Student-first homepage: a single hero, with an illustrated first lesson. */
+.title-shell.student-home { display: flex; flex-direction: column; align-items: center; }
+.student-home .refreshed-hero { max-width: 1140px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.student-home .refreshed-hero .eyebrow-pill { text-transform: none; letter-spacing: 0; font-size: .8rem; line-height: 1.5; }
+.student-home .refreshed-hero h1 { font-size: clamp(2rem, 3.1vw, 3rem); line-height: 1.13; }
+.hero-lesson-group { display: grid; gap: 16px; min-width: 0; }
+.student-home .hero-lesson-group .title-hero-frame { width: 100%; max-width: 260px; justify-self: center; aspect-ratio: 4 / 5; }
+.breakfast-lesson { background: #fffdf8; border: 1px solid #d6e3cb; border-radius: 20px; padding: 20px; text-align: left; }
+.breakfast-lesson h2 { margin: 0 0 14px; font-size: 1.2rem; line-height: 1.3; }
+.breakfast-examples { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.breakfast-examples li { display: flex; align-items: center; gap: 10px; font-size: .9rem; line-height: 1.6; }
+.breakfast-item-icon { display: grid; place-items: center; flex: 0 0 40px; height: 40px; font-size: 1.7rem; background: #f2f4e9; border-radius: 12px; }
+.breakfast-examples strong { display: inline-block; padding: 1px 8px; border-radius: 6px; }
+.lesson-wet { color: #166534; background: #dcfce7; }
+.lesson-dry { color: #1e40af; background: #dbeafe; }
+.take-home-challenge { border-top: 1px solid #dbe5d2; padding-top: 14px; margin: 16px 0 0; color: #476052; font-size: .85rem; line-height: 1.6; }
+.student-home .landing-bins { max-width: 1140px; }
+@media (max-width: 700px) {
+  .student-home .refreshed-hero { grid-template-columns: minmax(0, 1fr); }
+  .hero-lesson-group { width: 100%; }
+  .student-home .refreshed-hero h1 { font-size: 2rem; }
+  .breakfast-lesson { padding: 16px; }
+}
+
+/* Three moments in Jyoti's breakfast-waste story. */
+.breakfast-story-icons { display: flex; gap: 8px; margin-bottom: 16px; }
+.breakfast-story { list-style: none; counter-reset: story-moment; padding: 0; margin: 0; display: grid; gap: 18px; }
+.breakfast-story li { counter-increment: story-moment; position: relative; padding-left: 36px; }
+.breakfast-story li::before { content: counter(story-moment); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #e4efdf; color: #166534; font-size: .85rem; font-weight: 800; }
+.breakfast-story h3 { margin: 0 0 6px; font-size: 1rem; line-height: 1.5; }
+.breakfast-story p { margin: 0; color: #476052; font-size: .95rem; line-height: 1.65; }
+.breakfast-story strong { padding: 1px 3px; border-radius: 4px; }
+.student-home .refreshed-hero { align-items: start; }
+.student-home .take-home-challenge { font-size: .95rem; }
+
+/* One offline activity: below the controls on desktop, after the story on mobile. */
+.student-home .refreshed-hero { grid-template-areas: "intro story" "activity story"; grid-template-rows: auto 1fr; row-gap: 24px; }
+.student-home .title-copy { grid-area: intro; }
+.student-home .hero-lesson-group { grid-area: story; }
+.family-activity { grid-area: activity; border-top: 1px solid #d6e3cb; padding-top: 18px; text-align: left; min-width: 0; }
+.family-activity h2 { margin: 0 0 12px; font-size: 1.2rem; line-height: 1.4; }
+.family-activity ol { margin: 0; padding-left: 22px; display: grid; gap: 10px; }
+.family-activity li { padding-left: 3px; color: #476052; font-size: .95rem; line-height: 1.6; }
+.family-activity strong, .family-activity li::marker { color: #173b2d; font-weight: 800; }
+@media (max-width: 700px) {
+  .student-home .refreshed-hero { grid-template-areas: "intro" "story" "activity"; grid-template-rows: auto auto auto; }
+}
+
+/* Teacher-facing classroom plan. */
+.classroom-section { width: 100%; max-width: 1140px; padding: 24px; border: 1px solid #d6e3cb; border-radius: 20px; background: #fffdf8; }
+.classroom-section h2 { margin: 0 0 10px; font-size: 1.35rem; line-height: 1.35; }
+.classroom-section > p { margin: 0 0 18px; max-width: 760px; color: #476052; font-size: .95rem; line-height: 1.65; }
+.classroom-plan summary { cursor: pointer; padding: 12px 14px; border-radius: 10px; background: #e4efdf; color: #173b2d; font-weight: 800; line-height: 1.5; }
+.classroom-plan summary:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
+.classroom-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .9rem; line-height: 1.6; text-align: left; }
+.classroom-table caption { text-align: left; padding: 16px 0; color: #476052; font-size: .85rem; }
+.classroom-table th, .classroom-table td { padding: 12px; vertical-align: top; border-bottom: 1px solid #dbe5d2; overflow-wrap: break-word; }
+.classroom-table thead th { background: #f0f5eb; }
+.classroom-table thead th:first-child { width: 25%; }
+.classroom-table td { color: #476052; }
+.classroom-table tbody tr:last-child > * { border-bottom: 0; }
+.classroom-mobile-label { display: none; }
+@media (max-width: 700px) {
+  .classroom-section { padding: 20px 16px; }
+  .classroom-section h2 { font-size: 1.2rem; }
+  .classroom-table, .classroom-table tbody, .classroom-table tr, .classroom-table th, .classroom-table td { display: block; width: 100%; }
+  .classroom-table caption { display: block; }
+  .classroom-table thead { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .classroom-table tbody tr { padding: 14px 0; border-top: 1px solid #dbe5d2; }
+  .classroom-table th, .classroom-table td { padding: 0; border: 0; }
+  .classroom-table td { margin-top: 10px; }
+  .classroom-mobile-label { display: block; color: #173b2d; font-weight: 700; margin-bottom: 3px; font-size: .8rem; }
+}
+
+.programme-registration summary { cursor: pointer; font-weight: 700; padding: 1rem 0; }
+.programme-registration fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; border: 0; padding: 1rem 0; }
+.programme-registration label { display: grid; gap: .4rem; }
+.programme-registration input, .programme-registration select { width: 100%; min-width: 0; box-sizing: border-box; font: inherit; padding: .75rem; border: 1px solid #789080; border-radius: .5rem; background: white; color: #153f31; }
+@media (max-width: 600px) { .programme-registration fieldset { grid-template-columns: 1fr; } }
+
+/* A single hero action: aligned with the campaign on desktop, after play on mobile. */
+.student-home .refreshed-hero { position: relative; padding-top: 88px; }
+.student-home .refreshed-hero .title-copy > .eyebrow-pill { position: absolute; top: 28px; left: 40px; }
+.hero-join { position: absolute; top: 24px; right: 40px; padding: 12px 18px; font: inherit; font-weight: 700; border: 1px solid #9aaf96; border-radius: 24px; color: #234b35; background: #fffdf5; }
+.registration-dialog { width: min(900px, calc(100vw - 48px)); max-height: min(90dvh, var(--dialog-height, 90dvh)); box-sizing: border-box; overflow: auto; overscroll-behavior: contain; border: 1px solid #b9c8ad; border-radius: 24px; padding: 0 28px 28px; background: #fffdf5; color: #173b2d; }
+.registration-dialog::backdrop { background: #102b25a6; }
+.registration-dialog-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 1; background: #fffdf5; padding: 20px 0; }
+.registration-dialog-header h2 { margin: 0; font-size: 1.4rem; }
+.registration-dialog button { font: inherit; padding: 12px 18px; border-radius: 24px; }
+.registration-dialog .programme-registration { margin: 0; padding: 0; }
+.registration-dialog input, .registration-dialog select { scroll-margin-block: 85px 24px; }
+.completion-registration button { margin: 6px 8px 6px 0; padding: 12px 18px; font: inherit; }
+@media (max-width: 800px) {
+  .student-home .refreshed-hero { padding-top: 24px; }
+  .student-home .refreshed-hero .title-copy > .eyebrow-pill { position: static; }
+  .hero-join { position: static; margin-top: 16px; }
+}
+@media (max-width: 600px) {
+  .registration-dialog { width: 100%; max-width: 100%; height: var(--dialog-height, 100dvh); max-height: var(--dialog-height, 100dvh); margin: 0; border: 0; border-radius: 0; padding: 0 18px 24px; }
+  .registration-dialog-header { padding-top: max(16px, env(safe-area-inset-top)); }
+  .registration-dialog .programme-registration fieldset { grid-template-columns: 1fr; }
+}
+
+/* Programme controls share the game's warm surfaces and tactile green actions. */
+.hero-join {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #e4efdf;
+  border: 2px solid #72966c;
+  color: var(--color-primary-green-dark);
+  box-shadow: 0 3px 0 #72966c, var(--shadow-sm);
+  font-weight: 800;
+  cursor: pointer;
+}
+.hero-join::after { content: ''; width: 18px; height: 18px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 15 15 5M5 5h10v10' stroke='%230f5e2c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.hero-join:hover { background: #d5e7cd; border-color: #517b4b; }
+.hero-join:active { transform: translateY(2px); box-shadow: 0 1px 0 #72966c; }
+.registration-dialog { background: var(--color-bg-warm); box-shadow: var(--shadow-lg); }
+.registration-dialog-header {
+  background: var(--color-bg-warm);
+  border-bottom: 1px solid var(--color-border-subtle);
+  margin-bottom: 18px;
+}
+.registration-dialog-header h2 { color: var(--color-text-primary); }
+.registration-dialog .programme-registration > p { color: var(--color-text-muted); line-height: 1.65; }
+.registration-dialog fieldset { align-items: start; margin: 20px 0 12px; }
+.registration-dialog legend { font-weight: 800; color: var(--color-primary-green-dark); padding: 0; }
+.registration-dialog label { font-weight: 700; font-size: .95rem; gap: 8px; }
+.registration-dialog fieldset > p {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #eaf1e3;
+  color: var(--color-text-muted);
+  font-size: .88rem;
+  line-height: 1.55;
+}
+.registration-dialog input, .registration-dialog select {
+  min-height: 50px;
+  padding: 12px 14px;
+  border: 1px solid #a3b79b;
+  border-radius: 12px;
+  background-color: var(--color-surface-white);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.registration-dialog select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 48px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='m5 7.5 5 5 5-5' stroke='%23173b2d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 20px 20px;
+  cursor: pointer;
+}
+.registration-dialog input:hover:not(:disabled), .registration-dialog select:hover:not(:disabled) { border-color: #64885d; }
+.registration-dialog input:focus, .registration-dialog select:focus {
+  border-color: var(--color-primary-green);
+  outline: 3px solid #15803d26;
+  outline-offset: 1px;
+}
+.registration-dialog button { font-weight: 800; cursor: pointer; min-height: 44px; }
+.registration-dialog .primary-button {
+  background: var(--color-primary-green);
+  color: white;
+  border: 1px solid var(--color-primary-green-dark);
+  box-shadow: var(--shadow-btn-green);
+  padding: 13px 24px;
+}
+.registration-dialog .primary-button:hover:not(:disabled) { background: var(--color-primary-green-dark); }
+.registration-dialog .primary-button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 var(--color-primary-green-dark); }
+.registration-dialog .secondary-button, .registration-dialog [data-close] {
+  background: #e4efdf;
+  color: var(--color-text-primary);
+  border: 1px solid #a3b79b;
+  box-shadow: var(--shadow-sm);
+}
+.registration-dialog .secondary-button:hover, .registration-dialog [data-close]:hover { background: #d5e7cd; }
+.registration-dialog button + button { margin: 10px 0 0 10px; }
+.registration-dialog button:disabled { opacity: .6; cursor: wait; box-shadow: none; }
+.registration-dialog :disabled { color: var(--color-text-muted); }
+.registration-dialog [role='alert'] { padding: 12px 16px; border-left: 3px solid var(--color-accent-amber); border-radius: 8px; background: var(--color-bg-alt); line-height: 1.5; }
+.registration-dialog button:focus-visible, .hero-join:focus-visible { outline: 3px solid var(--color-border-focus); outline-offset: 4px; }
+@media (max-width: 600px) {
+  .registration-dialog .primary-button { width: 100%; }
+  .registration-dialog button + button { margin: 12px 0 0; }
+  .registration-dialog-header { margin-bottom: 14px; }
+}
+@media (forced-colors: active) {
+  .registration-dialog select { appearance: auto; background-image: none; padding-right: 14px; }
+}
+
+.registration-wide-field { grid-column: 1 / -1; }
+.registration-dialog .registration-submit {
+  display: block;
+  width: min(100%, 360px);
+  margin: 24px auto 4px;
+}
+@media (max-width: 600px) {
+  .registration-dialog .registration-submit { width: 100%; }
+}

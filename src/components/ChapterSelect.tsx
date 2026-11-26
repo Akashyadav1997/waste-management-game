@@ -1,3 +1,4 @@
+import { audioController } from '../game/audio';
 import { chapters } from '../data/chapters';
 import { useGameStore } from '../state/gameStore';
 import { ChapterThumbnail } from './ChapterThumbnails';
@@ -65,7 +66,7 @@ export function ChapterSelect() {
                   <button
                     type="button"
                     className={isComplete ? 'replay-button' : 'play-button'}
-                    onClick={() => startChapter(chapter.id)}
+                    onClick={() => { audioController.unlock(); startChapter(chapter.id); }}
                     aria-label={`${isComplete ? 'Replay' : 'Play'} Chapter ${chapter.order}: ${chapter.title}`}
                   >
                     {isComplete ? (

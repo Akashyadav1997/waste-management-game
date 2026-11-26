@@ -1,3 +1,9 @@
+import { JoinProgrammeButton, RegistrationProvider } from './components/RegistrationExperience';
+import { NarrationStatus } from './components/NarrationStatus';
+import { EnglishNarrationSamples } from './components/EnglishNarrationSamples';
+import { HindiVoiceTest } from './components/HindiVoiceTest';
+import { LanguageToggle } from './components/LanguageToggle';
+import { welcomeLine } from './game/welcome';
 import { useEffect, useMemo, useState } from 'react';
 import { binScheme, classificationSource } from './data/bins';
 import { useGameStore } from './state/gameStore';
@@ -19,6 +25,10 @@ function hasWebGL(): boolean {
 }
 
 export default function App() {
+  return <RegistrationProvider><GameApp /></RegistrationProvider>;
+}
+
+function GameApp() {
   const screen = useGameStore((state) => state.screen);
   const hydrate = useGameStore((state) => state.hydrate);
   const startNew = useGameStore((state) => state.startNew);
@@ -37,28 +47,30 @@ export default function App() {
 
   if (screen === 'title') {
     return (
-      <main className="app-shell title-shell">
-        <section className="title-scene" aria-labelledby="game-title">
+      <main className="app-shell title-shell student-home">
+        <section className="title-scene refreshed-hero" aria-labelledby="game-title">
           <div className="title-copy">
-            <span className="eyebrow-pill">A waste-sorting adventure</span>
-            <h1 id="game-title">Jyoti’s Clean World</h1>
+            <span className="eyebrow-pill">Our goal for 2029: a cleaner South Delhi</span>
+            <p className="hero-brand">Jyoti’s Clean World</p>
+            <h1 id="game-title">Learn to sort waste at school. <span>Show your family how.</span></h1>
             <p className="title-desc">
-              Help Jyoti sort waste and make her home, school and neighbourhood cleaner.
+              Join Jyoti for six short adventures in the kitchen, school courtyard and neighbourhood. Then teach someone a sorting trick you learned.
             </p>
             <p className="learning-summary">{chapters.length} chapters · {wasteItems.length} everyday items · 4 kinds of waste</p>
             <div className="title-actions">
               <button
                 type="button"
                 className="lets-play-button"
-                aria-label="Let's Play"
+                aria-label="Play with Jyoti"
                 onClick={() => {
+                  window.dispatchEvent(new Event('stop-hindi-direct-test'));
                   audioController.unlock();
-                  audioController.speak("Welcome to Jyoti’s Clean World! Let's help Jyoti sort waste and make her home cleaner.", settings);
+                  audioController.say(welcomeLine(settings.language), settings);
                   startNew();
                 }}
               >
                 <span className="play-icon" aria-hidden="true">▶</span>
-                <span>Let's Play</span>
+                <span>Play with Jyoti</span>
               </button>
 
               {saveAvailable && (
@@ -66,8 +78,10 @@ export default function App() {
                   type="button"
                   className="continue-button"
                   onClick={() => {
-                    audioController.unlock();
+                    window.dispatchEvent(new Event('stop-hindi-direct-test'));
+                  audioController.unlock();
                     continueGame();
+                    audioController.say(welcomeLine(useGameStore.getState().settings.language), useGameStore.getState().settings);
                   }}
                 >
                   Continue
@@ -84,8 +98,24 @@ export default function App() {
                 <span>Settings</span>
               </button>
             </div>
+            <JoinProgrammeButton />
+            <div className="landing-language">
+              <span>Choose your narration language / अपनी भाषा चुनें</span>
+              <LanguageToggle />
+              <button type="button" className="secondary-button" onClick={() => {
+                window.dispatchEvent(new Event('stop-hindi-direct-test'));
+                  audioController.unlock();
+                audioController.say(welcomeLine(settings.language), settings, true);
+              }}>{settings.language === 'hi' ? 'आवाज़ सुनें' : 'Preview voice'}</button>
+              <p lang={settings.language}>{welcomeLine(settings.language).text}</p>
+            </div>
+            <details className="hero-voice-options">
+              <summary>More voice options</summary>
+              <HindiVoiceTest />
+            </details>
           </div>
 
+          <div className="hero-lesson-group">
           <div className="title-hero-frame">
             <img
               src="/assets/landing-hero.jpg"
@@ -94,19 +124,33 @@ export default function App() {
               loading="eager"
             />
           </div>
-        </section>
-
-        <section className="learning-banner" aria-labelledby="learning-title">
-          <div>
-            <p className="eyebrow">Small habits. A cleaner neighbourhood.</p>
-            <h2 id="learning-title">Learn it here. Use it every day.</h2>
-            <p>Play the game and learn where everyday waste belongs, from breakfast scraps to school litter.</p>
+          <aside className="breakfast-lesson" aria-labelledby="breakfast-title">
+            <h2 id="breakfast-title">Where does your breakfast waste go?</h2>
+            <div className="breakfast-story-icons" aria-hidden="true"><span className="breakfast-item-icon">🍌</span><span className="breakfast-item-icon">📦</span></div>
+            <ol className="breakfast-story">
+              <li>
+                <h3>At breakfast</h3>
+                <p>Jyoti puts her banana peel in the <strong className="lesson-wet">wet-waste bin</strong> and her clean cardboard box in the <strong className="lesson-dry">dry-waste bin</strong>.</p>
+              </li>
+              <li>
+                <h3>Why keep them apart?</h3>
+                <p>Food scraps can make cardboard soggy and harder to recycle. A banana peel can become compost, and a clean, dry box can be recycled.</p>
+              </li>
+              <li>
+                <h3>At collection time</h3>
+                <p>Jyoti and her family hand over the wet and dry waste separately.</p>
+              </li>
+            </ol>
+          </aside>
           </div>
-          <ol className="learning-steps">
-            <li><span>1</span> Pick an item</li>
-            <li><span>2</span> Choose its bin</li>
-            <li><span>3</span> Learn where it belongs</li>
-          </ol>
+          <section className="family-activity" aria-labelledby="family-activity-title">
+            <h2 id="family-activity-title">Teach someone in two minutes</h2>
+            <ol>
+              <li><strong>Pick two things.</strong> At school or at home, point to a fruit peel and a clean sheet of paper.</li>
+              <li><strong>Let them choose.</strong> Ask a classmate or someone at home, “Which bin would you choose for each one?”</li>
+              <li><strong>Ask why.</strong> “What happens to the paper if it gets wet?” Take turns explaining your answer.</li>
+            </ol>
+          </section>
         </section>
 
         <section className="landing-bins" aria-labelledby="landing-bins-title">
@@ -134,6 +178,36 @@ export default function App() {
           </div>
           <p className="landing-care-note">Learn to rinse packaging, wrap waste safely and ask an adult for help with hazardous items.</p>
         </section>
+
+        <section className="classroom-section" aria-labelledby="classroom-title">
+          <h2 id="classroom-title">Use Jyoti’s Clean World in your classroom</h2>
+          <p>Start with one sorting lesson at school. Over the next month, give students chances to practise at home and share what they learned.</p>
+          <details className="classroom-plan">
+            <summary>Five-session classroom plan</summary>
+            <table className="classroom-table" role="table">
+              <caption>Proposed five-session plan · One month is a suggested practice period.</caption>
+              <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Session</th><th scope="col" role="columnheader">Activity</th><th scope="col" role="columnheader">Learning outcome</th></tr></thead>
+              <tbody role="rowgroup">
+                {[
+                  ['Introduce the four groups', 'Show pictures of familiar items and ask students which bin each belongs in.', 'Students can name the four groups used in the game.'],
+                  ['Practise together', 'In pairs, sort picture cards or clean sample objects and explain one choice.', 'Students can give a reason for a sorting decision.'],
+                  ['Play with Jyoti', 'Play “Breakfast Sorting”, then discuss one choice from the chapter.', 'Students can explain why wet scraps and clean cardboard should stay apart.'],
+                  ['Walk the school grounds', 'On a teacher-led walk, spot bin locations and discuss how to keep waste separate at collection.', 'Students can describe one improvement for their school.'],
+                  ['Teach someone at home', 'Ask students to try ‘Teach someone in two minutes’ at home. In the next class, invite them to share one question their family asked.', 'Students can explain sorting in their own words.'],
+                ].map(([session, activity, outcome], index) => (
+                  <tr key={session} role="row">
+                    <th scope="row" role="rowheader">{index + 1}. {session}</th>
+                    <td role="cell"><span className="classroom-mobile-label" aria-hidden="true">Activity</span>{activity}</td>
+                    <td role="cell"><span className="classroom-mobile-label" aria-hidden="true">Learning outcome</span>{outcome}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+        </section>
+
+
+        {new URLSearchParams(window.location.search).get('voiceSamples') === 'en' && <EnglishNarrationSamples />}
 
         <footer className="title-footer">
           <button
@@ -208,7 +282,7 @@ export default function App() {
           completedChapters={completedChapters}
           reducedMotion={settings.reducedMotion}
           onReplay={() => useGameStore.getState().openChapters()}
-          onReset={() => { if (window.confirm('Reset all saved progress?')) resetProgress(); }}
+          onReset={() => { if (window.confirm(settings.language === 'hi' ? 'सारी सहेजी गई प्रगति मिटाएँ?' : 'Reset all saved progress?')) resetProgress(); }}
         />
         {settingsOpen && <SettingsPanel onClose={() => setSettingsOpen(false)} />}
       </main>
@@ -283,6 +357,8 @@ function TopBar({
       </div>
 
       <nav className="top-bar-controls" aria-label="Game controls">
+        <LanguageToggle />
+        <NarrationStatus mutedOnly />
         <button
           type="button"
           className="header-icon-button"

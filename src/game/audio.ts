@@ -1,17 +1,52 @@
+import { audioDiagnostic } from './audioDiagnostics';
 import type { GameSettings } from './types';
+import { narrationPlayer, type NarrationPriority } from './narration';
 
 let audioContext: AudioContext | undefined;
 let ambienceGain: GainNode | undefined;
 let ambienceOscillators: OscillatorNode[] = [];
-let cachedLadyVoice: SpeechSynthesisVoice | undefined;
 
 function getAudioContext(): AudioContext | undefined {
   try {
-    audioContext ??= new AudioContext();
-    if (audioContext.state === 'suspended') void audioContext.resume();
+    if (!audioContext || audioContext.state === 'closed') {
+      audioContext = new AudioContext();
+      const context = audioContext;
+      context.onstatechange = () => audioDiagnostic('effects context state', { state: context.state });
+    }
+    if (audioContext.state !== 'running') void resumeEffects(audioContext);
     return audioContext;
-  } catch {
+  } catch (error) {
+    audioDiagnostic('effects context creation failed', error, true);
     return undefined;
+  }
+}
+
+let resumePending: Promise<void> | undefined;
+function resumeEffects(context: AudioContext): Promise<void> {
+  if (resumePending) return resumePending;
+  audioDiagnostic('resuming effects context', { state: context.state, userActivation: navigator.userActivation?.isActive });
+  // Invoke resume synchronously in the click handler, then verify its outcome.
+  try {
+    const resume = context.resume();
+    resumePending = (async () => {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        await Promise.race([resume, new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error('AudioContext resume timed out')), 3000);
+        })]);
+        if (context.state !== 'running') throw new Error(`AudioContext is still ${context.state}`);
+        audioDiagnostic('effects context running', { state: context.state });
+      } catch (error) {
+        audioDiagnostic('effects resume failed; click an item to retry', error, true);
+      } finally {
+        if (timer) clearTimeout(timer);
+        resumePending = undefined;
+      }
+    })();
+    return resumePending;
+  } catch (error) {
+    audioDiagnostic('effects resume failed', error, true);
+    return Promise.resolve();
   }
 }
 
@@ -89,61 +124,9 @@ function playFirecrackerCrackles(volume: number): void {
   });
 }
 
-function findLadyVoice(): SpeechSynthesisVoice | undefined {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return undefined;
-  if (cachedLadyVoice) return cachedLadyVoice;
-
-  const voices = window.speechSynthesis.getVoices();
-  if (!voices || voices.length === 0) return undefined;
-
-  // Keywords that identify friendly female / lady / girl voices across platforms
-  const ladyKeywords = [
-    'samantha', 'victoria', 'karen', 'veena', 'kavya', 'aditi',
-    'sangeeta', 'serena', 'zira', 'fiona', 'tessa', 'moira',
-    'female', 'woman', 'girl'
-  ];
-
-  // 1. Try English / Hindi female voice
-  for (const voice of voices) {
-    const nameLower = voice.name.toLowerCase();
-    const langLower = voice.lang.toLowerCase();
-    const isTargetLang = langLower.startsWith('en') || langLower.startsWith('hi');
-    const isFemale = ladyKeywords.some((kw) => nameLower.includes(kw));
-    if (isTargetLang && isFemale) {
-      cachedLadyVoice = voice;
-      return voice;
-    }
-  }
-
-  // 2. Any English voice that matches common female voice names
-  for (const voice of voices) {
-    if (voice.lang.toLowerCase().startsWith('en')) {
-      cachedLadyVoice = voice;
-      return voice;
-    }
-  }
-
-  cachedLadyVoice = voices[0];
-  return voices[0];
-}
-
-// Keep voice cache warm when voices load
-if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-  window.speechSynthesis.onvoiceschanged = () => {
-    cachedLadyVoice = undefined;
-    findLadyVoice();
-  };
-}
-
 export const audioController = {
   unlock() {
     void getAudioContext();
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      findLadyVoice();
-      if (window.speechSynthesis.paused) {
-        window.speechSynthesis.resume();
-      }
-    }
   },
   selection(settings: GameSettings) {
     if (settings.effects) playTone(440, 560, 0.1, settings.effectsVolume);
@@ -162,45 +145,15 @@ export const audioController = {
     playFirecrackerCrackles(settings.effectsVolume);
     window.setTimeout(() => playTone(659, 1046, 0.35, settings.effectsVolume), 180);
   },
-  speak(text: string, settings: GameSettings) {
-    if (!settings.narration || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    if (!text || text.trim() === '') return;
-
-    this.stopSpeech();
-
-    // Ensure voices are available or retry briefly if browser is still loading them
-    const voices = window.speechSynthesis.getVoices();
-    if (voices.length === 0) {
-      window.setTimeout(() => {
-        this.speak(text, settings);
-      }, 100);
-      return;
-    }
-
-    if (window.speechSynthesis.paused) {
-      window.speechSynthesis.resume();
-    }
-
-    const utterance = new SpeechSynthesisUtterance(text);
-    const ladyVoice = findLadyVoice();
-    if (ladyVoice) {
-      utterance.voice = ladyVoice;
-      utterance.lang = ladyVoice.lang;
-    } else {
-      utterance.lang = typeof navigator !== 'undefined' ? navigator.language : 'en-US';
-    }
-
-    // Cheerful, friendly young girl / storyteller tone
-    utterance.pitch = 1.25;
-    utterance.rate = 0.94;
-    utterance.volume = clampVolume(settings.narrationVolume);
-
-    window.speechSynthesis.speak(utterance);
+  say: narrationPlayer.play,
+  configure: narrationPlayer.configure,
+  speak(text: string, settings: GameSettings, priority: NarrationPriority = 'instruction') {
+    // Legacy chapter introductions and English hints use this opt-in speech path.
+    // Item selection and drops use bilingual itemNarration through say().
+    narrationPlayer.play({ text, language: 'en', priority, source: 'speech' }, settings);
   },
-  stopSpeech() {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
+  stopSpeech(clearCaption = false) {
+    narrationPlayer.stop(clearCaption);
   },
   setAmbience(settings: GameSettings) {
     const context = getAudioContext();
@@ -241,7 +194,7 @@ export const audioController = {
     ambienceGain = undefined;
   },
   stopAll() {
-    this.stopSpeech();
+    this.stopSpeech(true);
     this.stopAmbience();
   },
 };

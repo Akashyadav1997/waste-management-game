@@ -1,3 +1,5 @@
+import { NarrationStatus } from './NarrationStatus';
+import { EnglishNarrationSamples } from './EnglishNarrationSamples';
 import { useGameStore } from '../state/gameStore';
 
 export function SettingsPanel({ onClose }: { onClose: () => void }) {
@@ -7,6 +9,8 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
   return (
     <div className="modal-backdrop" role="presentation">
       <section className="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <NarrationStatus />
+        <EnglishNarrationSamples />
         <header>
           <h2 id="settings-title">Settings</h2>
           <button type="button" className="modal-close-button" onClick={onClose} aria-label="Close settings">
@@ -37,9 +41,16 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
         <label className="setting-row">
           <span>
             <strong>Narration</strong>
-            <small>Speaks the chapter, each item you pick up, and the sorting result.</small>
+            <small>Chapter and item narration. Captions remain available when audio is off.</small>
           </span>
           <input type="checkbox" checked={settings.narration} onChange={(event) => updateSettings({ narration: event.target.checked })} />
+        </label>
+        <label className="setting-row">
+          <span>
+            <strong>Browser voice fallback</strong>
+            <small>Use a device voice when a recording is unavailable. Also enables English narration for later chapters.</small>
+          </span>
+          <input type="checkbox" checked={settings.browserSpeechFallback} onChange={(event) => updateSettings({ browserSpeechFallback: event.target.checked })} />
         </label>
         <label className="setting-row slider-row">
           <span>

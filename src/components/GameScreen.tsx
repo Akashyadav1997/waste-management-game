@@ -1,11 +1,16 @@
+import { afterEffectSettles } from '../game/afterEffectSettles';
+import { NarrationStatus } from './NarrationStatus';
+import { chapterLine, chapterTitle, modalLabels } from '../game/chapterDialogue';
+import { itemNarration } from '../game/itemNarration';
 import { BinGuide } from './BinGuide';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { getSortingRound } from '../game/rounds';
 import { getChapter } from '../data/chapters';
-import { destinations, getDestination } from '../data/bins';
+import { destinations } from '../data/bins';
 import { getPreparationLabel, getWasteItem } from '../data/wasteItems';
 import { useGameStore } from '../state/gameStore';
 import { audioController } from '../game/audio';
+import { chapterOneItemName, chapterOneLine, narrationPlayer } from '../game/narration';
 import type { Chapter } from '../game/types';
 import { GameScene } from './three/GameScene';
 import { ConfettiBurst } from './ConfettiBurst';
@@ -15,12 +20,9 @@ type Props = {
   reducedMotion: boolean;
 };
 
-function playInstruction(chapter: Chapter): string {
-  if (chapter.scene === 'kitchen') {
-    return 'Help Mum sort the breakfast waste. Choose an item, then its bin.';
-  }
-  return chapter.objective;
-}
+const introLine = (chapter: Chapter, index: number, language: 'en' | 'hi') => chapterLine(chapter, 'intro', language, index);
+const instructionLine = (chapter: Chapter, language: 'en' | 'hi') => chapterLine(chapter, 'instruction', language);
+const completionLine = (chapter: Chapter, language: 'en' | 'hi') => chapterLine(chapter, 'complete', language);
 
 function Avatar({ isJyoti }: { isJyoti: boolean }) {
   if (isJyoti) {
@@ -77,6 +79,10 @@ export function GameScreen({ webglAvailable, reducedMotion }: Props) {
   const goNext = useGameStore((state) => state.goNext);
   const feedback = useGameStore((state) => state.feedback);
   const settings = useGameStore((state) => state.settings);
+  const narration = useSyncExternalStore(narrationPlayer.subscribe, narrationPlayer.getSnapshot);
+  const language = settings.language;
+  const modal = modalLabels[language];
+  const hindi = chapterId === 'kitchen' && language === 'hi';
   const [introIndex, setIntroIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(!webglAvailable);
   const [hoveredBinId, setHoveredBinId] = useState<string | undefined>();
@@ -84,7 +90,7 @@ export function GameScreen({ webglAvailable, reducedMotion }: Props) {
   const [confettiActive, setConfettiActive] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
   const chapter = getChapter(chapterId);
-  const previousStatus = useRef(status);
+  const previousNarrationContext = useRef<{ chapterId: string; status: string; language: string } | undefined>(undefined);
   const [trackedChapterId, setTrackedChapterId] = useState(chapterId);
 
   if (trackedChapterId !== chapterId) {
@@ -96,48 +102,48 @@ export function GameScreen({ webglAvailable, reducedMotion }: Props) {
     setHoveredBinId(undefined);
   }
 
-function getIntroSpokenText(chapter: Chapter, introIndex: number): string {
-  if (chapter.id === 'kitchen' && introIndex === 0) {
-    return "Hi, I'm Jyoti! Look, Mum is mixing breakfast waste in one bowl. Let's help her sort it into wet waste and dry waste!";
-  }
-  return chapter.intro[introIndex] ?? '';
-}
-
   useEffect(() => {
     setMenuOpen(!webglAvailable);
-    return () => {
-      audioController.stopSpeech();
-    };
+    return () => audioController.stopSpeech(true);
   }, [webglAvailable]);
 
-  // Cheerful girl voice speech synthesis for chapter narrative & instructions
   useEffect(() => {
     if (!chapter) return;
-    const previous = previousStatus.current;
-    previousStatus.current = status;
-    const currentSettings = useGameStore.getState().settings;
-    if (status === 'intro') {
-      audioController.speak(getIntroSpokenText(chapter, introIndex), currentSettings);
-      return;
-    }
-    if (status === 'playing' && previous === 'intro') {
-      audioController.speak(playInstruction(chapter), currentSettings);
-    }
-  }, [chapter, introIndex, status]);
+    // StrictMode replays mount effects. Do not submit a take that its immediate
+    // cleanup will cancel before Chrome has even started the native voice.
+    return afterEffectSettles(() => {
+      const previous = previousNarrationContext.current;
+      previousNarrationContext.current = { chapterId, status, language };
+      const currentSettings = useGameStore.getState().settings;
+      const changedChapter = previous?.chapterId !== chapterId;
+      const changedLanguage = previous?.language !== language;
+      if (changedChapter) audioController.stopSpeech(true);
+      if (status === 'intro') {
+        audioController.say(introLine(chapter, introIndex, language), currentSettings, true);
+      } else if (status === 'chapterComplete') {
+        audioController.say(completionLine(chapter, language), currentSettings, true);
+      } else if (changedChapter || previous?.status === 'intro') {
+        audioController.say(instructionLine(chapter, language), currentSettings, true);
+      } else if (changedLanguage) {
+        // A language change cancels the old take; wait for the next child action.
+        audioController.stopSpeech(true);
+      }
+    });
+  }, [chapter, chapterId, introIndex, status, language]);
 
   useEffect(() => {
-    audioController.setAmbience(settings);
+    audioController.setAmbience(useGameStore.getState().settings);
     return () => audioController.stopAmbience();
-  }, [settings]);
+  }, [settings.ambience, settings.ambienceVolume]);
 
   useEffect(() => {
     if (status === 'chapterComplete') {
-      audioController.complete(settings);
+      audioController.complete(useGameStore.getState().settings);
       setConfettiActive(true);
-      window.setTimeout(() => setConfettiActive(false), 2400);
-      audioController.speak(chapter?.completion ?? 'Chapter complete.', settings);
+      const timer = window.setTimeout(() => setConfettiActive(false), 2400);
+      return () => clearTimeout(timer);
     }
-  }, [chapter?.completion, settings, status]);
+  }, [chapterId, status]);
 
   // Auto-dismiss top-right feedback toast after 4 seconds so player is never blocked
   useEffect(() => {
@@ -162,12 +168,28 @@ function getIntroSpokenText(chapter: Chapter, introIndex: number): string {
   const selectedItem = selectedItemId ? getWasteItem(selectedItemId) : undefined;
   const hoveredBin = chapterDestinations.find((bin) => bin.id === hoveredBinId);
   const showBinGuide = status === 'playing' && !selectedItemId && !feedback && !menuOpen && !hoveredItemName;
-  const selectedPreparation = getPreparationLabel(selectedItem?.preparation);
-  const caption = selectedItem
-    ? `${selectedItem.displayName}.${selectedPreparation ? ` ${selectedPreparation} before sorting.` : ''} ${selectedItem.handling}`
-    : status === 'playing'
-      ? playInstruction(chapter)
-      : chapter.intro[introIndex];
+  const selectedLine = selectedItem
+    ? itemNarration(selectedItem, 'selection', language)
+    : instructionLine(chapter, language);
+  const currentLine = narration.line ?? selectedLine;
+  const caption = currentLine.text;
+  const feedbackItem = feedback ? getWasteItem(feedback.itemId) : undefined;
+  const translatedFeedback = feedback && feedbackItem
+    ? itemNarration(feedbackItem, feedback.correct ? 'correct' : 'retry', language).text
+    : feedback?.message;
+  const sayItem = (id: string, kind: 'name' | 'hint' | 'handling') => {
+    const item = getWasteItem(id);
+    if (!item) return;
+    if (kind === 'name') {
+      audioController.say(itemNarration(item, 'selection', language), settings, true);
+    } else if (chapter.id === 'kitchen') {
+      audioController.say({ ...chapterOneLine(`ch1.item.${id}.${kind}`, language), ...(language === 'en' ? { source: 'speech' as const } : {}) }, settings, true);
+    } else if (language === 'hi') {
+      audioController.say(itemNarration(item, 'selection', language), settings, true);
+    } else {
+      audioController.speak(item.hint, settings, 'instruction');
+    }
+  };
 
   const submit = (itemId: string, destinationId: string) => {
     const result = submitDestination(itemId, destinationId);
@@ -179,23 +201,27 @@ function getIntroSpokenText(chapter: Chapter, introIndex: number): string {
     } else {
       audioController.retry(settings);
     }
-    const destination = getDestination(destinationId);
-    const spoken = result.correct && destination ? `${destination.label}. ${result.message}` : result.message;
-    audioController.speak(spoken, settings);
+    // Completion replaces the final result. Stop selection immediately, before
+    // React's completion effect runs, so it cannot continue across the drop.
+    audioController.stopSpeech();
+    const item = getWasteItem(itemId);
+    if (item && useGameStore.getState().status !== 'chapterComplete') {
+      audioController.say(itemNarration(item, result.correct ? 'correct' : 'retry', language), settings, true);
+    }
   };
 
   const handleSelectItem = (itemId?: string) => {
     setHoveredBinId(undefined);
     if (itemId && itemId !== selectedItemId && !completedItemIds.includes(itemId)) {
       audioController.selection(settings);
-      const item = getWasteItem(itemId);
-      if (item) audioController.speak(item.displayName, settings);
+      sayItem(itemId, 'name');
     }
+    if (!itemId) audioController.stopSpeech();
     selectItem(itemId);
   };
 
   return (
-    <section className={`play-layout ${webglAvailable ? '' : 'fallback-layout'}`}>
+    <section className={`play-layout ${webglAvailable ? '' : 'fallback-layout'}`} lang={hindi ? 'hi' : 'en'}>
       <ConfettiBurst active={confettiActive} />
 
       <div className="game-view" onPointerLeave={() => setHoveredBinId(undefined)} aria-label={`${chapter.title} 3D scene`}>
@@ -242,11 +268,12 @@ function getIntroSpokenText(chapter: Chapter, introIndex: number): string {
 
       {/* Chapter Intro Card */}
       {status === 'intro' && (
-        <section className="intro-card" role="dialog" aria-modal="false" aria-labelledby="chapter-intro-title">
-          <p className="eyebrow">Chapter {chapter.order}</p>
-          <h1 id="chapter-intro-title">{chapter.title}</h1>
-          <p>{chapter.intro[introIndex]}</p>
-          <div className="progress-track" aria-label={`Progress ${progressText}`}>
+        <section className="intro-card" lang={language} role="dialog" aria-modal="false" aria-labelledby="chapter-intro-title">
+          <p className="eyebrow">{modal.chapter} {chapter.order}</p>
+          <h1 id="chapter-intro-title">{chapterTitle(chapter, language)}</h1>
+          <p>{introLine(chapter, introIndex, language).text}</p>
+          <NarrationStatus />
+          <div className="progress-track" aria-label={language === 'hi' ? `${modal.progress}: कुल ${chapter.itemIds.length} में से ${completedItemIds.length}` : `${modal.progress}: ${progressText}`}>
             <span style={{ width: `${(completedItemIds.length / chapter.itemIds.length) * 100}%` }} />
           </div>
           <div className="button-row">
@@ -254,16 +281,17 @@ function getIntroSpokenText(chapter: Chapter, introIndex: number): string {
               type="button"
               className="secondary-button"
               onClick={() => {
-                audioController.speak(getIntroSpokenText(chapter, introIndex), settings);
+                audioController.say(introLine(chapter, introIndex, language), settings, true);
               }}
             >
-              Replay narration
+              {modal.replay}
             </button>
             <button
               type="button"
               className="primary-button"
               onClick={() => {
                 audioController.unlock();
+                audioController.stopSpeech();
                 if (introIndex < chapter.intro.length - 1) {
                   setIntroIndex((current) => current + 1);
                 } else {
@@ -271,7 +299,7 @@ function getIntroSpokenText(chapter: Chapter, introIndex: number): string {
                 }
               }}
             >
-              {introIndex < chapter.intro.length - 1 ? 'Next' : "Let's help!"}
+              {introIndex < chapter.intro.length - 1 ? modal.next : modal.start}
             </button>
           </div>
         </section>
@@ -281,41 +309,42 @@ function getIntroSpokenText(chapter: Chapter, introIndex: number): string {
       {status !== 'intro' && (
         <section className="bottom-dialogue" aria-live="polite">
           <div className="portrait" aria-hidden="true">
-            <Avatar isJyoti={chapter.id !== 'kitchen' || Boolean(selectedItem)} />
+            <Avatar isJyoti={chapter.id !== 'school' || Boolean(selectedItem)} />
           </div>
           <div className="dialogue-text">
-            <strong>{chapter.id === 'kitchen' && !selectedItem ? 'Mum' : chapter.id === 'school' && !selectedItem ? 'Teacher' : 'Jyoti'}</strong>
-            <p>{caption}</p>
+            <strong>{hindi ? 'ज्योति' : chapter.id === 'school' && !selectedItem ? 'Teacher' : 'Jyoti'}</strong>
+            <p lang={currentLine.language}>{caption}</p>
+            <NarrationStatus />
           </div>
           <div className="dialogue-actions">
             <button
               type="button"
               className="secondary-button compact-button"
-              onClick={() => selectedItem && audioController.speak(selectedItem.hint, settings)}
+              onClick={() => selectedItem && sayItem(selectedItem.id, 'hint')}
               disabled={!selectedItem}
             >
-              Hint
+              {hindi ? 'संकेत' : 'Hint'}
             </button>
             <button
               type="button"
               className="secondary-button compact-button"
-              onClick={() => audioController.speak(caption, settings)}
+              onClick={() => audioController.say(currentLine, settings, true)}
             >
-              Replay
+              {hindi ? 'फिर सुनें' : 'Replay'}
             </button>
             <button
               type="button"
               className="secondary-button compact-button"
               onClick={() => audioController.stopSpeech()}
             >
-              Stop
+              {hindi ? 'रोकें' : 'Stop'}
             </button>
             <button
               type="button"
               className="primary-button compact-button sort-menu-button"
               onClick={() => setMenuOpen((current) => !current)}
             >
-              {menuOpen ? 'Hide menu' : 'Sort menu'}
+              {menuOpen ? (hindi ? 'मेन्यू छिपाएँ' : 'Hide menu') : (hindi ? 'छाँटने का मेन्यू' : 'Sort menu')}
             </button>
           </div>
         </section>
@@ -326,9 +355,9 @@ function getIntroSpokenText(chapter: Chapter, introIndex: number): string {
         <aside className="accessible-menu" aria-label="Accessible bin sorting controls">
           <div className="objective-panel">
             <h2>{chapter.title}</h2>
-            <p>{chapter.objective}</p>
+            <p>{instructionLine(chapter, language).text}</p>
             {chapter.teacherLine && <blockquote>{chapter.teacherLine}</blockquote>}
-            <div className="progress-track" aria-label={`Progress ${progressText}`}>
+            <div className="progress-track" aria-label={language === 'hi' ? `${modal.progress}: कुल ${chapter.itemIds.length} में से ${completedItemIds.length}` : `${modal.progress}: ${progressText}`}>
               <span style={{ width: `${(completedItemIds.length / chapter.itemIds.length) * 100}%` }} />
             </div>
           </div>
@@ -348,7 +377,7 @@ function getIntroSpokenText(chapter: Chapter, introIndex: number): string {
                     disabled={done}
                     onClick={() => handleSelectItem(item.id)}
                     >
-                      <span>{item.displayName}</span>
+                      <span>{chapter.id === 'kitchen' ? chapterOneItemName(item.id, language) : item.displayName}</span>
                       {item.preparation && !done && (
                         <small className="item-requirement">{getPreparationLabel(item.preparation)}</small>
                       )}
@@ -370,7 +399,7 @@ function getIntroSpokenText(chapter: Chapter, introIndex: number): string {
                   onClick={() => selectedItemId && submit(selectedItemId, destination.id)}
                 >
                   <b style={{ background: destination.color, color: destination.textColor }}>{destination.symbol}</b>
-                  <span>{destination.label}</span>
+                  <span>{hindi ? (destination.id === 'wet-bin' ? 'गीला कचरा' : 'सूखा कचरा') : destination.label}</span>
                 </button>
               ))}
             </div>
@@ -388,8 +417,8 @@ function getIntroSpokenText(chapter: Chapter, introIndex: number): string {
             {feedback.correct ? '🎉' : '💡'}
           </div>
           <div className="toast-message">
-            <strong>{feedback.title}</strong>
-            <p>{feedback.message}</p>
+            <strong>{hindi ? (feedback.correct ? 'शाबाश!' : 'फिर कोशिश करें') : feedback.title}</strong>
+            <p>{translatedFeedback}</p>
           </div>
           <button
             type="button"
@@ -404,20 +433,21 @@ function getIntroSpokenText(chapter: Chapter, introIndex: number): string {
 
       {/* Chapter Completion Modal */}
       {status === 'chapterComplete' && (
-        <div className="feedback-toast chapter-complete" role="status">
+        <div className="feedback-toast chapter-complete" lang={language} role="status">
           <div className="celebration-badge">🏆</div>
-          <h2>Chapter complete!</h2>
-          <p>{chapter.completion}</p>
+          <h2>{modal.complete}</h2>
+          <p>{completionLine(chapter, language).text}</p>
           <div className="button-row">
             <button
               type="button"
               className="secondary-button"
               onClick={() => {
                 audioController.stopSpeech();
+                setIntroIndex(0);
                 useGameStore.getState().replayChapter(chapter.id);
               }}
             >
-              Replay
+              {modal.restart}
             </button>
             <button
               type="button"
@@ -427,7 +457,7 @@ function getIntroSpokenText(chapter: Chapter, introIndex: number): string {
                 goNext();
               }}
             >
-              Continue
+              {modal.continue}
             </button>
           </div>
         </div>

@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // No unrelated rules existed in this checkout. Merge any deployed collection
+    // rules into this file before deployment; do not replace them blindly.
+    match /registrations/{registrationId} {
+      function text(value, limit) { return value is string && value.size() > 0 && value.size() <= limit && value.matches('.*[^ ].*'); }
+      function valid(d) {
+        return d.keys().hasAll(['profession','subcategory','gender','name','age','phone','familyCount','school','schoolType','address','area','pinCode','submitterUid','createdAt','status'])
+          && d.keys().hasOnly(['profession','subcategory','gender','name','age','phone','familyCount','school','schoolType','address','area','pinCode','submitterUid','createdAt','status'])
+          && d.submitterUid == request.auth.uid
+          && d.status == 'unverified'
+          && d.createdAt is timestamp && d.createdAt == request.time
+          && d.profession in ['Student','Household','House-helper','Office','Godown','Restaurant','Cafeteria','Mess','Hospital','Lab','Clinic','Chemist shop','Shopkeeper','Small or medium business','Other']
+          && d.subcategory is string && d.subcategory.size() <= 100
+          && (d.profession in ['Student','Household','House-helper','Office'] || text(d.subcategory,100))
+          && d.gender in ['', 'Female', 'Male', 'Other', 'Prefer not to say']
+          && text(d.name, 100)
+          && d.age is int && d.age >= 3 && d.age <= 120
+          && d.phone is string && d.phone.matches('^[6-9][0-9]{9}$')
+          && d.familyCount is int && d.familyCount >= 1 && d.familyCount <= 100
+          && ((d.profession == 'Student' && text(d.school,150) && d.schoolType in ['MCD','Central','Private','Other'] && d.address == '' && d.area == '' && d.pinCode == '')
+            || (d.profession != 'Student' && d.school == '' && d.schoolType == '' && text(d.address,250) && text(d.area,100) && d.pinCode is string && d.pinCode.matches('^[1-9][0-9]{5}$')));
+      }
+      allow create: if request.auth != null && registrationId.matches('^[a-f0-9-]{36}$') && valid(request.resource.data);
+      // A transaction may check its new random ID, or read its own committed retry.
+      allow get: if request.auth != null && (!exists(/databases/$(database)/documents/registrations/$(registrationId)) || resource.data.submitterUid == request.auth.uid);
+      allow list, update, delete: if false;
+    }
+    match /completions/{runId} {
+      allow get: if request.auth != null && (!exists(/databases/$(database)/documents/completions/$(runId)) || resource.data.submitterUid == request.auth.uid);
+      allow create: if request.auth != null
+        && runId.matches('^[a-f0-9-]{36}$')
+        && request.resource.data.keys().hasAll(['registrationId','submitterUid','chapterCount','createdAt'])
+        && request.resource.data.keys().hasOnly(['registrationId','submitterUid','chapterCount','createdAt'])
+        && request.resource.data.registrationId is string
+        && request.resource.data.registrationId.matches('^[a-f0-9-]{36}$')
+        && request.resource.data.submitterUid == request.auth.uid
+        && request.resource.data.chapterCount is int && request.resource.data.chapterCount == 6
+        && request.resource.data.createdAt is timestamp && request.resource.data.createdAt == request.time
+        && getAfter(/databases/$(database)/documents/registrations/$(request.resource.data.registrationId)).data.submitterUid == request.auth.uid;
+      allow list, update, delete: if false;
+    }
+  }
+}

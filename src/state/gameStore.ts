@@ -1,14 +1,20 @@
+import { audioController } from '../game/audio';
 import { getSortingRound } from '../game/rounds';
 import { create } from 'zustand';
 import { chapters, firstChapterId, getChapter } from '../data/chapters';
 import { addCompletedChapter, addCompletedItem, calculateUnlocked } from '../game/progression';
 import { chapterCompleted, getFeedback } from '../game/rules';
-import type { Feedback, GameSettings, GameStatus, SavedProgress } from '../game/types';
+import type { Feedback, GameSettings, GameStatus, SavedProgress, RunIdentity } from '../game/types';
 import { clearProgress, createDefaultSave, defaultSettings, loadProgress, saveProgress } from './storage';
 
 type Screen = 'title' | 'chapters' | 'game' | 'complete';
 
 type GameState = {
+  run: RunIdentity;
+  prepareRegistration: () => string;
+  acknowledgeAchievement: (runId: string, registrationId: string) => void;
+  dismissInvitation: () => void;
+  startRegisteredRun: (registrationId: string) => void;
   screen: Screen;
   status: GameStatus;
   chapterId: string;
@@ -37,9 +43,10 @@ type GameState = {
   resetProgress: () => void;
 };
 
-function persist(state: Pick<GameState, 'completedChapters' | 'unlockedChapters' | 'chapterId' | 'settings'>): void {
+function persist(state: Pick<GameState, 'completedChapters' | 'unlockedChapters' | 'chapterId' | 'settings' | 'run'>): void {
   const progress: SavedProgress = {
     version: 1,
+    run: state.run,
     completedChapters: state.completedChapters,
     unlockedChapters: state.unlockedChapters,
     lastChapterId: state.chapterId,
@@ -49,6 +56,7 @@ function persist(state: Pick<GameState, 'completedChapters' | 'unlockedChapters'
 }
 
 export const useGameStore = create<GameState>((set, get) => ({
+  run: { id: crypto.randomUUID() },
   screen: 'title',
   status: 'intro',
   chapterId: firstChapterId,
@@ -62,17 +70,46 @@ export const useGameStore = create<GameState>((set, get) => ({
   hydrate: () => {
     const progress = loadProgress();
     set({
+      run: progress.run ?? { id: crypto.randomUUID() },
       completedChapters: progress.completedChapters,
       unlockedChapters: progress.unlockedChapters,
       chapterId: progress.lastChapterId ?? firstChapterId,
       settings: progress.settings,
       saveAvailable: progress.completedChapters.length > 0 || Boolean(progress.lastChapterId),
     });
+    if (progress.lastChapterId || progress.completedChapters.length) persist(get());
+  },
+  prepareRegistration: () => {
+    const state = get();
+    const id = state.run.registrationId ?? state.run.pendingRegistrationId ?? crypto.randomUUID();
+    const run = { ...state.run, pendingRegistrationId: id };
+    persist({ ...state, run });
+    set({ run });
+    return id;
+  },
+  acknowledgeAchievement: (runId, registrationId) => {
+    const state = get();
+    if (state.run.id !== runId) return; // A late response must not attach to the next child.
+    const run = { ...state.run, registrationId, achievementSaved: true };
+    persist({ ...state, run });
+    set({ run });
+  },
+  dismissInvitation: () => {
+    const run = { ...get().run, invitationDismissed: true };
+    persist({ ...get(), run });
+    set({ run });
+  },
+  startRegisteredRun: (registrationId) => {
+    get().startNew();
+    const run = { ...get().run, registrationId };
+    persist({ ...get(), run });
+    set({ run });
   },
   startNew: () => {
     clearProgress();
     const fresh = createDefaultSave();
     set({
+      run: { id: crypto.randomUUID() },
       screen: 'chapters',
       status: 'intro',
       chapterId: firstChapterId,
@@ -82,18 +119,20 @@ export const useGameStore = create<GameState>((set, get) => ({
       completedChapters: fresh.completedChapters,
       unlockedChapters: fresh.unlockedChapters,
       feedback: undefined,
-      settings: fresh.settings,
+      settings: get().settings,
       saveAvailable: false,
       busy: false,
     });
+    persist(get());
   },
   continueGame: () => {
     const progress = loadProgress();
     const chapterId = progress.lastChapterId && progress.unlockedChapters.includes(progress.lastChapterId) ? progress.lastChapterId : firstChapterId;
     set({
-      screen: 'chapters',
+      screen: chapters.every(c => progress.completedChapters.includes(c.id)) ? 'complete' : 'chapters',
       status: 'intro',
       chapterId,
+      run: progress.run ?? { id: crypto.randomUUID() },
       completedChapters: progress.completedChapters,
       unlockedChapters: progress.unlockedChapters,
       settings: progress.settings,
@@ -160,6 +199,8 @@ export const useGameStore = create<GameState>((set, get) => ({
       nextStatus === 'chapterComplete' ? addCompletedChapter(state.completedChapters, chapter.id) : state.completedChapters;
     const unlockedChapters = calculateUnlocked(completedChapters);
 
+    // Commit local completion before rendering the celebration or its invitation.
+    persist({ ...state, completedChapters, unlockedChapters });
     set({
       feedback,
       completedItemIds,
@@ -172,7 +213,6 @@ export const useGameStore = create<GameState>((set, get) => ({
       busy: false,
     });
 
-    persist({ ...get(), completedChapters, unlockedChapters });
     return feedback;
   },
   closeFeedback: () => {
@@ -196,13 +236,16 @@ export const useGameStore = create<GameState>((set, get) => ({
   },
   updateSettings: (settings) => {
     const next = { ...get().settings, ...settings };
+    audioController.configure(next, get().settings);
     set({ settings: next });
     persist({ ...get(), settings: next });
   },
   resetProgress: () => {
+    audioController.stopAll();
     clearProgress();
     const fresh = createDefaultSave();
     set({
+      run: { id: crypto.randomUUID() },
       screen: 'title',
       status: 'intro',
       chapterId: firstChapterId,

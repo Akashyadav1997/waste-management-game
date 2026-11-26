@@ -1,3 +1,8 @@
+import { CompletionRegistration } from './RegistrationExperience';
+import { useGameStore } from '../state/gameStore';
+import { audioController } from '../game/audio';
+import { chapterTitle } from '../game/chapterDialogue';
+import { LanguageToggle } from './LanguageToggle';
 import { useEffect, useState } from 'react';
 import { chapters } from '../data/chapters';
 import { ConfettiBurst } from './ConfettiBurst';
@@ -8,6 +13,13 @@ export function CompletionCelebration({ completedChapters, reducedMotion, onRepl
   onReplay: () => void;
   onReset: () => void;
 }) {
+  const settings = useGameStore(state => state.settings);
+  const hi = settings.language === 'hi';
+  const body = hi ? 'शाबाश! तुमने ज्योति के साथ कचरा अलग किया, नालियाँ साफ़ रखना सीखा और जाना कि कब किसी बड़े की मदद लेनी है।' : 'Well done! You helped Jyoti sort waste. You learned to keep drains clear and ask an adult for help.';
+  useEffect(() => {
+    audioController.say({ text: body, language: settings.language, priority: 'instruction', source: 'speech' }, useGameStore.getState().settings, true);
+    return () => audioController.stopSpeech(true);
+  }, [body, settings.language]);
   const [paused, setPaused] = useState(false);
   const [systemReducedMotion, setSystemReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   useEffect(() => {
@@ -21,7 +33,7 @@ export function CompletionCelebration({ completedChapters, reducedMotion, onRepl
   return (
     <>
       <ConfettiBurst active={motionAllowed && !paused} repeat />
-      <section className="celebration" aria-labelledby="completion-title">
+      <section lang={settings.language} className="celebration" aria-labelledby="completion-title">
         <div className="champion-award">
           <span className="award-stars" aria-hidden="true">✦ ★ ✦</span>
           <svg viewBox="0 0 180 200" className="champion-medal" aria-hidden="true">
@@ -32,30 +44,31 @@ export function CompletionCelebration({ completedChapters, reducedMotion, onRepl
             <path d="m90 37 12 25 28 4-20 20 5 28-25-13-25 13 5-28-20-20 28-4Z" fill="#15803d" />
             <path d="m77 77 9 9 18-19" fill="none" stroke="white" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <strong>Clean-world champion</strong>
-          <span>A little care. A big difference.</span>
+          <strong>{hi ? 'स्वच्छ दुनिया के चैंपियन' : 'Clean-world champion'}</strong>
+          <span>{hi ? 'थोड़ी सी देखभाल। बड़ा बदलाव।' : 'A little care. A big difference.'}</span>
         </div>
         <div className="celebration-copy">
-          <span className="eyebrow-pill">All chapters complete</span>
-          <h1 id="completion-title">Jyoti’s neighbourhood is cleaner!</h1>
-          <p>You did it! You helped Jyoti sort everyday waste, keep drains clear and learn when to ask an adult for help.</p>
+          <LanguageToggle /><span className="eyebrow-pill">{hi ? 'सभी अध्याय पूरे हुए' : 'All chapters complete'}</span>
+          <h1 id="completion-title" tabIndex={-1}>{hi ? 'ज्योति का मोहल्ला और साफ़ हो गया!' : 'Jyoti’s neighbourhood is cleaner!'}</h1>
+          <p>{body}</p>
           <div className="completion-stats">
-            <div><strong>{completedChapters.length}/{chapters.length}</strong><span>chapters completed</span></div>
-            <div><strong>4</strong><span>waste types explored</span></div>
+            <div><strong>{completedChapters.length}/{chapters.length}</strong><span>{hi ? 'अध्याय पूरे हुए' : 'chapters completed'}</span></div>
+            <div><strong>4</strong><span>{hi ? 'कचरे के प्रकार सीखे' : 'waste types explored'}</span></div>
           </div>
+          <CompletionRegistration />
           <div className="title-actions">
-            <button type="button" className="lets-play-button" onClick={onReplay}>Replay chapters</button>
-            <button type="button" className="continue-button" onClick={onReset}>Reset progress</button>
+            <button type="button" className="lets-play-button" onClick={onReplay}>{hi ? 'अध्याय फिर खेलें' : 'Replay chapters'}</button>
+            <button type="button" className="continue-button" onClick={onReset}>{hi ? 'प्रगति मिटाएँ' : 'Reset progress'}</button>
           </div>
         </div>
         <div className="completed-journey">
-          <h2>Your clean-world journey</h2>
+          <h2>{hi ? 'स्वच्छ दुनिया का तुम्हारा सफ़र' : 'Your clean-world journey'}</h2>
           <ul>{chapters.filter((chapter) => completedChapters.includes(chapter.id)).map((chapter) => (
-            <li key={chapter.id}><span aria-hidden="true">✓</span> {chapter.title}</li>
+            <li key={chapter.id}><span aria-hidden="true">✓</span> {chapterTitle(chapter, settings.language)}</li>
           ))}</ul>
         </div>
       </section>
-      {motionAllowed && <button type="button" className="celebration-toggle" onClick={() => setPaused(!paused)}>{paused ? 'Resume celebration' : 'Pause celebration'}</button>}
+      {motionAllowed && <button type="button" className="celebration-toggle" onClick={() => setPaused(!paused)}>{hi ? paused ? 'जश्न फिर शुरू करें' : 'जश्न रोकें' : paused ? 'Resume celebration' : 'Pause celebration'}</button>}
     </>
   );
 }

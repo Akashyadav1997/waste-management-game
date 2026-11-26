@@ -25,3 +25,18 @@ describe('saved progress recovery', () => {
     expect(save.settings.lowQuality).toBe(false);
   });
 });
+
+
+it('migrates old saves and validates narration preferences', () => {
+  const saved = (settings: object) => JSON.stringify({ version: 1, completedChapters: [], unlockedChapters: ['kitchen'], settings });
+  expect(parseSavedProgress(saved({})).settings).toMatchObject({ language: 'en', browserSpeechFallback: false });
+  expect(parseSavedProgress(saved({ language: 'hi', browserSpeechFallback: true })).settings).toMatchObject({ language: 'hi', browserSpeechFallback: true });
+  expect(parseSavedProgress(saved({ language: '../../bad', browserSpeechFallback: 'true' })).settings).toMatchObject({ language: 'en', browserSpeechFallback: false });
+});
+
+it('preserves progress and language while restoring only voice identity strings', () => {
+  const saved = parseSavedProgress(JSON.stringify({ version: 1, completedChapters: ['kitchen'], unlockedChapters: ['kitchen', 'drain'], settings: { language: 'hi', hindiVoice: { voiceURI: 'google-hi', language: 'hi-IN', name: 'not persisted as a voice object' } } }));
+  expect(saved.completedChapters).toEqual(['kitchen']);
+  expect(saved.settings.language).toBe('hi');
+  expect(saved.settings.hindiVoice).toEqual({ voiceURI: 'google-hi', language: 'hi-IN' });
+});
