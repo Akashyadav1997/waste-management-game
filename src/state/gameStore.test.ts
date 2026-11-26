@@ -121,3 +121,18 @@ it('links only after an explicit start-as-participant action', () => {
   useGameStore.getState().startNew();
   expect(useGameStore.getState().run.registrationId).toBeUndefined();
 });
+
+it('preselects Hindi on load over saved English without losing progress or blocking English', async () => {
+  const { saveProgress, defaultSettings } = await import('./storage');
+  const run = { id: crypto.randomUUID() };
+  saveProgress({ version: 1, run, completedChapters: ['kitchen'], unlockedChapters: ['kitchen', 'drain'], lastChapterId: 'drain', settings: { ...defaultSettings, language: 'en', narrationVolume: 0.6 } });
+  useGameStore.getState().hydrate();
+  expect(useGameStore.getState().settings).toMatchObject({ language: 'hi', narrationVolume: 0.6 });
+  expect(useGameStore.getState().completedChapters).toEqual(['kitchen']);
+  expect(useGameStore.getState().run.id).toBe(run.id);
+  useGameStore.getState().updateSettings({ language: 'en' });
+  useGameStore.getState().continueGame();
+  expect(useGameStore.getState().settings.language).toBe('en');
+  useGameStore.getState().hydrate();
+  expect(useGameStore.getState().settings.language).toBe('hi');
+});

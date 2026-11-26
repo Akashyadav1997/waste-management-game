@@ -29,9 +29,11 @@ describe('saved progress recovery', () => {
 
 it('migrates old saves and validates narration preferences', () => {
   const saved = (settings: object) => JSON.stringify({ version: 1, completedChapters: [], unlockedChapters: ['kitchen'], settings });
-  expect(parseSavedProgress(saved({})).settings).toMatchObject({ language: 'en', browserSpeechFallback: false });
+  expect(parseSavedProgress(null).settings.language).toBe('hi');
+  expect(parseSavedProgress(saved({ language: 'en' })).settings.language).toBe('en');
+  expect(parseSavedProgress(saved({})).settings).toMatchObject({ language: 'hi', browserSpeechFallback: false });
   expect(parseSavedProgress(saved({ language: 'hi', browserSpeechFallback: true })).settings).toMatchObject({ language: 'hi', browserSpeechFallback: true });
-  expect(parseSavedProgress(saved({ language: '../../bad', browserSpeechFallback: 'true' })).settings).toMatchObject({ language: 'en', browserSpeechFallback: false });
+  expect(parseSavedProgress(saved({ language: '../../bad', browserSpeechFallback: 'true' })).settings).toMatchObject({ language: 'hi', browserSpeechFallback: false });
 });
 
 it('preserves progress and language while restoring only voice identity strings', () => {

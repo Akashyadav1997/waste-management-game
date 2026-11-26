@@ -5,7 +5,7 @@ import { calculateUnlocked } from '../game/progression';
 export const STORAGE_KEY = 'waste-management-game:v1';
 
 export const defaultSettings: GameSettings = {
-  language: 'en',
+  language: 'hi',
   browserSpeechFallback: false,
   effects: true,
   narration: true,
@@ -61,7 +61,7 @@ export function parseSavedProgress(raw: string | null): SavedProgress {
         ...defaultSettings,
         ...parsed.settings,
         hindiVoice: parseVoicePreference(parsed.settings.hindiVoice),
-        language: parsed.settings.language === 'hi' ? 'hi' : 'en',
+        language: parsed.settings.language === 'en' || parsed.settings.language === 'hi' ? parsed.settings.language : defaultSettings.language,
         browserSpeechFallback: parsed.settings.browserSpeechFallback === true,
         effects:
           typeof (parsed.settings as Partial<GameSettings>).effects === 'boolean'

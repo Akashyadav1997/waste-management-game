@@ -74,7 +74,8 @@ export const useGameStore = create<GameState>((set, get) => ({
       completedChapters: progress.completedChapters,
       unlockedChapters: progress.unlockedChapters,
       chapterId: progress.lastChapterId ?? firstChapterId,
-      settings: progress.settings,
+      // Each app visit starts in Hindi; the toggle can select English for this visit.
+      settings: { ...progress.settings, language: 'hi' },
       saveAvailable: progress.completedChapters.length > 0 || Boolean(progress.lastChapterId),
     });
     if (progress.lastChapterId || progress.completedChapters.length) persist(get());
