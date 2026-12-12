@@ -20,6 +20,14 @@ npm run verify:browser
 node scripts/preview-waste.mjs # Close-up model review; requires the Vite dev server
 ```
 
+## Temporary maintenance page
+
+The site currently displays a maintenance page by default. The game and registration services are not loaded while maintenance is enabled.
+
+To restore the game, set `VITE_MAINTENANCE_MODE=false` in `.env.local` (or your hosting build environment). Restart the dev server, or rebuild and redeploy for the live site. Set it to `true` to show maintenance again. Game saves are preserved.
+
+Disable maintenance locally before running gameplay browser checks.
+
 ## Controls
 
 - Mouse or touch: drag an item toward a destination, or tap an item and then tap a destination.
