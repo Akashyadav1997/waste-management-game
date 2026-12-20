@@ -89,6 +89,9 @@ try {
     assert.equal(await page.locator('.chapter-card, .learning-profile').count(), 0);
     await page.locator('.intro-card').waitFor();
     assert.equal(await page.locator('.chapter-video-modal').count(), 0, 'Do not repeat the video after registration');
+    await page.getByRole('button', {name:'Open settings',exact:true}).click();
+    await page.locator('.member-profile').getByText('Fictional Test Participant', {exact:true}).waitFor();
+    await page.getByRole('button', {name:'Close settings',exact:true}).click();
     return progress.run.registrationId;
   }
   async function kitchen() {

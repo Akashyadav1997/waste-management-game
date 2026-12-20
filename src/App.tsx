@@ -43,8 +43,8 @@ function GameApp({ onPlay, enterOnMount = false }: { onPlay?: () => void; enterO
   const webglAvailable = useMemo(hasWebGL, []);
 
   useEffect(() => {
-    if (onPlay) return;
     hydrate();
+    if (onPlay) return;
     if (enterOnMount) {
       const state = useGameStore.getState();
       if (state.saveAvailable) state.continueGame();
