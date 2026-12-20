@@ -12,7 +12,8 @@ describe('progression helpers', () => {
 
   it('unlocks chapters only after prerequisites', () => {
     expect(calculateUnlocked([])).toEqual(['kitchen']);
-    expect(calculateUnlocked(['kitchen'])).toContain('drain');
+    expect(calculateUnlocked(['kitchen'])).toEqual(['kitchen']);
+    expect(calculateUnlocked(['kitchen'], { profession: 'Shopkeeper', subcategory: 'Salon' })).toEqual(['kitchen', 'salon']);
     expect(calculateUnlocked(['kitchen'])).not.toContain('road');
   });
 });

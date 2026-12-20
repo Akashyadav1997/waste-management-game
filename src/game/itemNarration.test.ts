@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { wasteItems } from '../data/wasteItems';
-import { chapters } from '../data/chapters';
+import { archivedChapters as chapters } from '../data/chapters';
 import { binScheme } from '../data/bins';
 import { itemNarration } from './itemNarration';
 

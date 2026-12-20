@@ -1,3 +1,5 @@
+import { availableChapters } from '../data/chapters';
+import { professions } from '../registration/model';
 import { parseVoicePreference } from '../game/voicePreference';
 import type { GameSettings, SavedProgress, RunIdentity } from '../game/types';
 import { calculateUnlocked } from '../game/progression';
@@ -31,7 +33,7 @@ function parseRun(value: unknown): RunIdentity | undefined {
   const run = value as RunIdentity;
   const id = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9-]{36}$/.test(v);
   if (!id(run.id)) return;
-  return { id: run.id, registrationId: id(run.registrationId) ? run.registrationId : undefined,
+  return { id: run.id, programmeIntroSeen: run.programmeIntroSeen === true, registrationId: id(run.registrationId) ? run.registrationId : undefined,
     pendingRegistrationId: id(run.pendingRegistrationId) ? run.pendingRegistrationId : undefined,
     achievementSaved: run.achievementSaved === true, invitationDismissed: run.invitationDismissed === true };
 }
@@ -50,13 +52,17 @@ export function parseSavedProgress(raw: string | null): SavedProgress {
       return createDefaultSave();
     }
 
-    const completedChapters = parsed.completedChapters.filter((value): value is string => typeof value === 'string');
+    const profile = parsed.profile && professions.includes(parsed.profile.profession as typeof professions[number]) && typeof parsed.profile.subcategory === 'string'
+      ? { profession: parsed.profile.profession, subcategory: parsed.profile.subcategory } : undefined;
+    const allowed = availableChapters(profile).map(chapter => chapter.id);
+    const completedChapters = [...new Set(parsed.completedChapters.filter((value): value is string => typeof value === 'string' && allowed.includes(value)))];
     return {
       version: 1,
       run: parseRun(parsed.run),
+      profile,
       completedChapters,
-      unlockedChapters: calculateUnlocked(completedChapters),
-      lastChapterId: typeof parsed.lastChapterId === 'string' ? parsed.lastChapterId : undefined,
+      unlockedChapters: calculateUnlocked(completedChapters, profile),
+      lastChapterId: typeof parsed.lastChapterId === 'string' && allowed.includes(parsed.lastChapterId) ? parsed.lastChapterId : parsed.lastChapterId ? 'kitchen' : undefined,
       settings: {
         ...defaultSettings,
         ...parsed.settings,

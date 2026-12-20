@@ -1,16 +1,23 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useGameStore } from './gameStore';
-import { chapters } from '../data/chapters';
+import { availableChapters } from '../data/chapters';
 import { getWasteItem } from '../data/wasteItems';
 import { getSortingRound } from '../game/rounds';
 import { clearProgress } from './storage';
+const profile = { profession: 'Student', subcategory: '' };
+function register() {
+  useGameStore.getState().startRegisteredRun(crypto.randomUUID(), profile);
+  useGameStore.getState().dismissProgrammeVideo();
+}
+
 
 describe('game store state transitions', () => {
   beforeEach(() => {
     clearProgress();
     useGameStore.getState().resetProgress();
-    useGameStore.getState().startNew();
+    register();
     useGameStore.getState().startChapter('kitchen');
+    useGameStore.getState().dismissVideo();
     useGameStore.setState({ status: 'playing' });
   });
 
@@ -49,9 +56,10 @@ describe('game store state transitions', () => {
 
 it('rejects hidden-round items and completes only after every chapter item is sorted', () => {
   useGameStore.getState().resetProgress();
-  useGameStore.getState().startNew();
-  for (const chapter of chapters) {
+  register();
+  for (const chapter of availableChapters()) {
     useGameStore.getState().startChapter(chapter.id);
+    useGameStore.getState().dismissVideo();
     useGameStore.setState({ status: 'playing' });
     const hiddenId = chapter.itemIds[chapter.itemsPerRound ?? 3];
     useGameStore.getState().selectItem(hiddenId);
@@ -76,22 +84,23 @@ it('persists language and preserves preferences when starting a new game', () =>
   useGameStore.getState().updateSettings({ language: 'hi', browserSpeechFallback: true });
   useGameStore.getState().hydrate();
   expect(useGameStore.getState().settings.language).toBe('hi');
-  useGameStore.getState().startNew();
+  register();
   expect(useGameStore.getState().settings).toMatchObject({ language: 'hi', browserSpeechFallback: true });
   useGameStore.getState().resetProgress();
 });
 
-it('retains a completed guest run on skip/reload and isolates the next child', async () => {
+it('retains a completed registered run on skip/reload and isolates the next participant', async () => {
   const { loadProgress } = await import('./storage');
   useGameStore.getState().resetProgress();
-  useGameStore.getState().startNew();
+  register();
   const firstRun = useGameStore.getState().run.id;
-  for (const chapter of chapters) {
+  for (const chapter of availableChapters()) {
     useGameStore.getState().startChapter(chapter.id);
+    useGameStore.getState().dismissVideo();
     useGameStore.setState({ status: 'playing' });
     for (const id of chapter.itemIds) useGameStore.getState().submitDestination(id, `${getWasteItem(id)!.category}-bin`);
   }
-  expect(loadProgress().completedChapters).toHaveLength(6);
+  expect(loadProgress().completedChapters).toHaveLength(1);
   expect(loadProgress().run?.id).toBe(firstRun);
   useGameStore.getState().goNext();
   useGameStore.getState().dismissInvitation();
@@ -105,21 +114,21 @@ it('retains a completed guest run on skip/reload and isolates the next child', a
   expect(useGameStore.getState().prepareRegistration()).toBe(id);
   useGameStore.getState().acknowledgeAchievement(firstRun, id);
   expect(loadProgress().run).toMatchObject({ registrationId: id, achievementSaved: true });
-  useGameStore.getState().startNew();
+  register();
   expect(useGameStore.getState().run.id).not.toBe(firstRun);
-  expect(useGameStore.getState().run.registrationId).toBeUndefined();
+  expect(useGameStore.getState().run.registrationId).not.toBe(id);
   useGameStore.getState().acknowledgeAchievement(firstRun, id);
-  expect(useGameStore.getState().run.registrationId).toBeUndefined();
+  expect(useGameStore.getState().run.registrationId).not.toBe(id);
 });
 
-it('links only after an explicit start-as-participant action', () => {
+it('links a participant after successful registration', () => {
   const id = crypto.randomUUID();
-  useGameStore.getState().startRegisteredRun(id);
+  useGameStore.getState().startRegisteredRun(id, profile);
   expect(useGameStore.getState().run.registrationId).toBe(id);
   useGameStore.getState().hydrate();
   expect(useGameStore.getState().run.registrationId).toBe(id);
-  useGameStore.getState().startNew();
-  expect(useGameStore.getState().run.registrationId).toBeUndefined();
+  register();
+  expect(useGameStore.getState().run.registrationId).not.toBe(id);
 });
 
 it('preselects Hindi on load over saved English without losing progress or blocking English', async () => {

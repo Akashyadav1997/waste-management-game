@@ -1,3 +1,4 @@
+import { ShopDustbin } from './ShopDustbin';
 import { BathroomVanity } from './BathroomVanity';
 import { Canvas, ThreeEvent, useFrame, useThree } from '@react-three/fiber';
 import { Billboard, ContactShadows, RoundedBox, useCursor } from '@react-three/drei';
@@ -674,88 +675,11 @@ function HollowBin({
   highlighted: boolean;
   label: THREE.Texture;
 }) {
-  const { width: W, depth: D, height: H, wall: T, bodyLift } = binMetrics;
-  const plastic = {
-    color,
-    roughness: 0.32,
-    metalness: 0.08,
-    emissive: highlighted ? '#FDE68A' : color,
-    emissiveIntensity: highlighted ? 0.2 : 0.025,
-  };
-  const innerW = W - T * 2;
-  const innerD = D - T * 2;
-  const innerH = H - 0.08;
-  return (
-    <group position={[0, bodyLift, 0]}>
-      <mesh position={[0, T / 2, 0]} receiveShadow>
-        <boxGeometry args={[innerW, T, innerD]} />
-        <meshStandardMaterial color="#10161d" roughness={0.94} />
-      </mesh>
-      {(
-        [
-          [-(W / 2 - T / 2), H / 2, 0, [T, H, D]],
-          [W / 2 - T / 2, H / 2, 0, [T, H, D]],
-          [0, H / 2, D / 2 - T / 2, [innerW, H, T]],
-          [0, H / 2, -(D / 2 - T / 2), [innerW, H, T]],
-        ] as const
-      ).map(([x, y, z, args]) => (
-        <mesh key={`${x}-${z}`} position={[x, y, z]} castShadow receiveShadow>
-          <boxGeometry args={args} />
-          <meshStandardMaterial {...plastic} />
-        </mesh>
-      ))}
-      <mesh position={[0, innerH / 2 + T, -innerD / 2 + 0.001]} receiveShadow>
-        <planeGeometry args={[innerW - 0.01, innerH]} />
-        <meshStandardMaterial color="#1a222c" roughness={0.92} />
-      </mesh>
-      <mesh position={[0, innerH / 2 + T, innerD / 2 - 0.001]} rotation={[0, Math.PI, 0]} receiveShadow>
-        <planeGeometry args={[innerW - 0.01, innerH]} />
-        <meshStandardMaterial color="#1a222c" roughness={0.92} />
-      </mesh>
-      <mesh position={[-innerW / 2 + 0.001, innerH / 2 + T, 0]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
-        <planeGeometry args={[innerD - 0.01, innerH]} />
-        <meshStandardMaterial color="#1a222c" roughness={0.92} />
-      </mesh>
-      <mesh position={[innerW / 2 - 0.001, innerH / 2 + T, 0]} rotation={[0, -Math.PI / 2, 0]} receiveShadow>
-        <planeGeometry args={[innerD - 0.01, innerH]} />
-        <meshStandardMaterial color="#1a222c" roughness={0.92} />
-      </mesh>
-      {(
-        [
-          [0, D / 2 - T / 2, [W + 0.02, 0.028, T + 0.012]],
-          [0, -(D / 2 - T / 2), [W + 0.02, 0.028, T + 0.012]],
-          [-(W / 2 - T / 2), 0, [T + 0.012, 0.028, innerD]],
-          [W / 2 - T / 2, 0, [T + 0.012, 0.028, innerD]],
-        ] as const
-      ).map(([x, z, args]) => (
-        <mesh key={`rim-${x}-${z}`} position={[x, H - 0.01, z]} castShadow>
-          <boxGeometry args={args} />
-          <meshStandardMaterial {...plastic} />
-        </mesh>
-      ))}
-      <group position={[0, H - 0.01, -D / 2 + T / 2]} rotation={[-2.25, 0, 0]}>
-        <mesh position={[0, 0.02, D / 2 - T]} castShadow>
-          <boxGeometry args={[W + 0.03, 0.03, D]} />
-          <meshStandardMaterial {...plastic} />
-        </mesh>
-      </group>
-      <mesh position={[0, H * 0.46, D / 2 + 0.004]}>
-        <planeGeometry args={[0.3, 0.32]} />
-        <meshBasicMaterial map={label} transparent />
-      </mesh>
-      {(
-        [
-          [-W / 2 + 0.07, D / 2 - 0.08],
-          [W / 2 - 0.07, D / 2 - 0.08],
-        ] as const
-      ).map(([x, z]) => (
-        <mesh key={`wheel-${x}`} position={[x, 0, z]} rotation={[0, 0, Math.PI / 2]} castShadow>
-          <cylinderGeometry args={[0.04, 0.04, 0.03, 14]} />
-          <meshStandardMaterial color="#2C333A" roughness={0.55} metalness={0.2} />
-        </mesh>
-      ))}
-    </group>
-  );
+  const { width, depth, height, bodyLift } = binMetrics;
+  const sy = height / 1.14;
+  return <group position={[0, bodyLift - .2 * sy, 0]} scale={[width / .85, sy, depth / .73]}>
+    <ShopDustbin color={color} selected={highlighted} label={label} scale={1} />
+  </group>;
 }
 
 function DestinationModel({

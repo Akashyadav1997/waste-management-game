@@ -1,3 +1,4 @@
+import { shopItems, shopBins, shopHandling } from '../data/shop/catalogue';
 import { getDestination } from '../data/bins';
 import { getPreparationLabel, getWasteItem } from '../data/wasteItems';
 import type { Chapter, Feedback, WasteItem } from './types';
@@ -9,6 +10,12 @@ export function isCorrectDestination(item: WasteItem, destinationId: string): bo
 }
 
 export function getFeedback(itemId: string, destinationId: string): Feedback {
+  const shopItem = shopItems.find(item => item.id === itemId);
+  if (shopItem) {
+    const correct = shopItem.destinationId === destinationId;
+    return { itemId, destinationId, correct, title: correct ? 'Good sorting' : 'Try another collection point',
+      message: correct ? `${shopItem.name}: ${shopHandling(shopItem)}` : `${shopItem.name} belongs with ${shopBins.find(bin => bin.id === shopItem.destinationId)?.label.toLowerCase()}. ${shopHandling(shopItem)}` };
+  }
   const item = getWasteItem(itemId);
   const destination = getDestination(destinationId);
 

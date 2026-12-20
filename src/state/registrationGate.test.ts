@@ -1,0 +1,40 @@
+import { beforeEach, expect, it } from 'vitest';
+import { useGameStore } from './gameStore';
+import { defaultSettings, loadProgress, saveProgress } from './storage';
+const profile = { profession: 'Shopkeeper', subcategory: 'Salon' };
+const store = () => useGameStore.getState();
+beforeEach(() => store().resetProgress());
+it('requires registration for new games, direct chapter access, replay and old guest saves', () => {
+  store().startNew();
+  expect(store().screen).toBe('registration');
+  store().startChapter('kitchen'); store().replayChapter('kitchen'); store().goNext();
+  expect(store().screen).toBe('registration');
+  expect(store().submitDestination('banana-peel', 'wet-bin').correct).toBe(false);
+  saveProgress({ version: 1, profile, run: { id: crypto.randomUUID() }, settings: defaultSettings, completedChapters: ['kitchen'], unlockedChapters: ['kitchen', 'salon'], lastChapterId: 'salon' });
+  store().hydrate();
+  expect(store().saveAvailable).toBe(false);
+  store().continueGame();
+  expect(store().screen).toBe('registration');
+});
+it('shows the introduction after successful registration, before starting the kitchen directly, including after reload', () => {
+  store().startRegisteredRun(crypto.randomUUID(), profile);
+  expect(store().screen).toBe('programmeIntro');
+  store().startChapter('kitchen');
+  expect(store().screen).toBe('programmeIntro');
+  store().hydrate(); store().continueGame();
+  expect(store().screen).toBe('programmeIntro');
+  store().dismissProgrammeVideo();
+  expect(store().screen).toBe('game');
+  expect(loadProgress().run?.programmeIntroSeen).toBe(true);
+  expect(store().chapterId).toBe('kitchen');
+  expect(store().videoPending).toBe(false);
+  store().startChapter('kitchen');
+  expect(store().videoPending).toBe(true);
+});
+it('keeps an existing participant’s progress when a new registration is cancelled', () => {
+  const id = crypto.randomUUID();
+  store().startRegisteredRun(id, profile); store().dismissProgrammeVideo();
+  store().startNew(); store().openTitle(); store().continueGame();
+  expect(store().run.registrationId).toBe(id);
+  expect(store().screen).toBe('game');
+});

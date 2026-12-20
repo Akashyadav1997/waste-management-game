@@ -327,7 +327,7 @@ for (const action of ['stop', 'mute', 'language'] as const) {
     player.play(line, defaultSettings);
     const stale = speech.speak.mock.calls.at(-1)![0].onend;
     if (action === 'stop') player.stop(true);
-    else player.configure({ ...defaultSettings, ...(action === 'mute' ? { narration: false } : { language: 'hi' as const }) }, defaultSettings);
+    else player.configure({ ...defaultSettings, ...(action === 'mute' ? { narration: false } : { language: 'en' as const }) }, defaultSettings);
     stale({});
     vi.runAllTimers();
     expect(player.getSnapshot().status).toBe('idle');
@@ -335,7 +335,7 @@ for (const action of ['stop', 'mute', 'language'] as const) {
     speech.getVoices.mockReturnValue([]);
     player.play(line, defaultSettings);
     if (action === 'stop') player.stop(true);
-    else player.configure({ ...defaultSettings, ...(action === 'mute' ? { narration: false } : { language: 'hi' as const }) }, defaultSettings);
+    else player.configure({ ...defaultSettings, ...(action === 'mute' ? { narration: false } : { language: 'en' as const }) }, defaultSettings);
     speech.getVoices.mockReturnValue(voices);
     voiceEvents.dispatchEvent(new Event('voiceschanged'));
     vi.runAllTimers();

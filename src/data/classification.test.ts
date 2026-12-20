@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { isCorrectDestination } from '../game/rules';
 import { binScheme, destinations, getDestination } from './bins';
-import { chapters, getChapter } from './chapters';
+import { archivedChapters as chapters } from './chapters';
+const getChapter = (id: string) => chapters.find(chapter => chapter.id === id);
 import { getWasteItem, wasteItems } from './wasteItems';
 
 const expectedBins = [
@@ -77,7 +78,7 @@ const requiredItems = {
   hazardous: ['used-battery', 'electronics', 'cleaning-chemical', 'paint', 'insecticide', 'expired-medicine', 'thermometer', 'light-bulb', 'tube-light', 'cfl'],
 };
 
-it('covers every requested material in a playable stage and the clarified category', () => {
+it('covers every requested material in a retained curriculum stage and the clarified category', () => {
   expect(new Set(wasteItems.map((item) => item.id)).size).toBe(wasteItems.length);
   Object.entries(requiredItems).forEach(([category, ids]) => ids.forEach((id) => {
     const item = getWasteItem(id);

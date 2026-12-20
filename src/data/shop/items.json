@@ -1,0 +1,978 @@
+[
+  {
+    "id": "salon-human-hair-clippings",
+    "name": "Human hair clippings",
+    "shop": "salon",
+    "section": "Hair cutting and shaving items",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green*"
+  },
+  {
+    "id": "salon-beard-hair",
+    "name": "Beard hair",
+    "shop": "salon",
+    "section": "Hair cutting and shaving items",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green*"
+  },
+  {
+    "id": "salon-moustache-hair",
+    "name": "Moustache hair",
+    "shop": "salon",
+    "section": "Hair cutting and shaving items",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green*"
+  },
+  {
+    "id": "salon-artificial-hair-extensions",
+    "name": "Artificial hair extensions",
+    "shop": "salon",
+    "section": "Hair cutting and shaving items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-broken-plastic-comb",
+    "name": "Broken plastic comb",
+    "shop": "salon",
+    "section": "Hair cutting and shaving items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-broken-hairbrush",
+    "name": "Broken hairbrush",
+    "shop": "salon",
+    "section": "Hair cutting and shaving items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-used-razor-blade",
+    "name": "Used razor blade",
+    "shop": "salon",
+    "section": "Hair cutting and shaving items",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red – sharps container"
+  },
+  {
+    "id": "salon-used-disposable-razor",
+    "name": "Used disposable razor",
+    "shop": "salon",
+    "section": "Hair cutting and shaving items",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red – sharps container"
+  },
+  {
+    "id": "salon-empty-shaving-cream-tube",
+    "name": "Empty shaving cream tube",
+    "shop": "salon",
+    "section": "Hair cutting and shaving items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-empty-shampoo-bottle",
+    "name": "Empty shampoo bottle",
+    "shop": "salon",
+    "section": "Hair cutting and shaving items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-empty-conditioner-bottle",
+    "name": "Empty conditioner bottle",
+    "shop": "salon",
+    "section": "Hair cutting and shaving items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-shampoo-sachet",
+    "name": "Shampoo sachet",
+    "shop": "salon",
+    "section": "Hair cutting and shaving items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-empty-hair-oil-bottle",
+    "name": "Empty hair oil bottle",
+    "shop": "salon",
+    "section": "Hair cutting and shaving items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-broken-plastic-hair-clip",
+    "name": "Broken plastic hair clip",
+    "shop": "salon",
+    "section": "Hair cutting and shaving items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-used-rubber-bands",
+    "name": "Used rubber bands",
+    "shop": "salon",
+    "section": "Hair cutting and shaving items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-empty-lipstick-container",
+    "name": "Empty lipstick container",
+    "shop": "salon",
+    "section": "Makeup and cosmetic items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-expired-lipstick",
+    "name": "Expired lipstick",
+    "shop": "salon",
+    "section": "Makeup and cosmetic items",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red"
+  },
+  {
+    "id": "salon-empty-foundation-bottle",
+    "name": "Empty foundation bottle",
+    "shop": "salon",
+    "section": "Makeup and cosmetic items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-empty-compact-powder-box",
+    "name": "Empty compact powder box",
+    "shop": "salon",
+    "section": "Makeup and cosmetic items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-empty-mascara-container",
+    "name": "Empty mascara container",
+    "shop": "salon",
+    "section": "Makeup and cosmetic items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-empty-eyeliner-container",
+    "name": "Empty eyeliner container",
+    "shop": "salon",
+    "section": "Makeup and cosmetic items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-expired-cosmetics",
+    "name": "Expired cosmetics",
+    "shop": "salon",
+    "section": "Makeup and cosmetic items",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red"
+  },
+  {
+    "id": "salon-used-makeup-sponge",
+    "name": "Used makeup sponge",
+    "shop": "salon",
+    "section": "Makeup and cosmetic items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-broken-makeup-brush",
+    "name": "Broken makeup brush",
+    "shop": "salon",
+    "section": "Makeup and cosmetic items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-empty-perfume-bottle",
+    "name": "Empty perfume bottle",
+    "shop": "salon",
+    "section": "Makeup and cosmetic items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-perfume-bottle-containing-residue",
+    "name": "Perfume bottle containing residue",
+    "shop": "salon",
+    "section": "Makeup and cosmetic items",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red"
+  },
+  {
+    "id": "salon-cosmetic-packaging-boxes",
+    "name": "Cosmetic packaging boxes",
+    "shop": "salon",
+    "section": "Makeup and cosmetic items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-artificial-eyelashes",
+    "name": "Artificial eyelashes",
+    "shop": "salon",
+    "section": "Makeup and cosmetic items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-expired-eyelash-adhesive",
+    "name": "Expired eyelash adhesive",
+    "shop": "salon",
+    "section": "Makeup and cosmetic items",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red"
+  },
+  {
+    "id": "salon-empty-moisturiser-container",
+    "name": "Empty moisturiser container",
+    "shop": "salon",
+    "section": "Makeup and cosmetic items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-cucumber-slices",
+    "name": "Cucumber slices",
+    "shop": "salon",
+    "section": "Facial and skincare items",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "salon-natural-aloe-vera-leftovers",
+    "name": "Natural aloe vera leftovers",
+    "shop": "salon",
+    "section": "Facial and skincare items",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "salon-fruit-peel-from-natural-facials",
+    "name": "Fruit peel from natural facials",
+    "shop": "salon",
+    "section": "Facial and skincare items",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "salon-papaya-pulp",
+    "name": "Papaya pulp",
+    "shop": "salon",
+    "section": "Facial and skincare items",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "salon-rose-petals",
+    "name": "Rose petals",
+    "shop": "salon",
+    "section": "Facial and skincare items",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "salon-used-facial-cotton-pads",
+    "name": "Used facial cotton pads",
+    "shop": "salon",
+    "section": "Facial and skincare items",
+    "destinationId": "sanitary-bin",
+    "sourceBin": "⚫ Sanitary"
+  },
+  {
+    "id": "salon-used-facial-tissues",
+    "name": "Used facial tissues",
+    "shop": "salon",
+    "section": "Facial and skincare items",
+    "destinationId": "sanitary-bin",
+    "sourceBin": "⚫ Sanitary"
+  },
+  {
+    "id": "salon-used-sheet-masks",
+    "name": "Used sheet masks",
+    "shop": "salon",
+    "section": "Facial and skincare items",
+    "destinationId": "sanitary-bin",
+    "sourceBin": "⚫ Sanitary"
+  },
+  {
+    "id": "salon-empty-facial-cream-container",
+    "name": "Empty facial cream container",
+    "shop": "salon",
+    "section": "Facial and skincare items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-empty-face-wash-tube",
+    "name": "Empty face wash tube",
+    "shop": "salon",
+    "section": "Facial and skincare items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-empty-scrub-container",
+    "name": "Empty scrub container",
+    "shop": "salon",
+    "section": "Facial and skincare items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-expired-chemical-facial-bleach",
+    "name": "Expired chemical facial bleach",
+    "shop": "salon",
+    "section": "Facial and skincare items",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red"
+  },
+  {
+    "id": "salon-used-blackhead-extraction-needle",
+    "name": "Used blackhead extraction needle",
+    "shop": "salon",
+    "section": "Facial and skincare items",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red – sharps container"
+  },
+  {
+    "id": "salon-human-nail-clippings",
+    "name": "Human nail clippings",
+    "shop": "salon",
+    "section": "Waxing, manicure and pedicure items",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green*"
+  },
+  {
+    "id": "salon-artificial-nails",
+    "name": "Artificial nails",
+    "shop": "salon",
+    "section": "Waxing, manicure and pedicure items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-used-waxing-strips",
+    "name": "Used waxing strips",
+    "shop": "salon",
+    "section": "Waxing, manicure and pedicure items",
+    "destinationId": "sanitary-bin",
+    "sourceBin": "⚫ Sanitary"
+  },
+  {
+    "id": "salon-used-waxing-spatula",
+    "name": "Used waxing spatula",
+    "shop": "salon",
+    "section": "Waxing, manicure and pedicure items",
+    "destinationId": "sanitary-bin",
+    "sourceBin": "⚫ Sanitary"
+  },
+  {
+    "id": "salon-used-wax-residue",
+    "name": "Used wax residue",
+    "shop": "salon",
+    "section": "Waxing, manicure and pedicure items",
+    "destinationId": "sanitary-bin",
+    "sourceBin": "⚫ Sanitary"
+  },
+  {
+    "id": "salon-empty-wax-container",
+    "name": "Empty wax container",
+    "shop": "salon",
+    "section": "Waxing, manicure and pedicure items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-nail-polish-bottle-with-residue",
+    "name": "Nail polish bottle with residue",
+    "shop": "salon",
+    "section": "Waxing, manicure and pedicure items",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red"
+  },
+  {
+    "id": "salon-expired-nail-polish",
+    "name": "Expired nail polish",
+    "shop": "salon",
+    "section": "Waxing, manicure and pedicure items",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red"
+  },
+  {
+    "id": "salon-nail-polish-remover-residue",
+    "name": "Nail polish remover residue",
+    "shop": "salon",
+    "section": "Waxing, manicure and pedicure items",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red"
+  },
+  {
+    "id": "salon-used-nail-file",
+    "name": "Used nail file",
+    "shop": "salon",
+    "section": "Waxing, manicure and pedicure items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-used-nail-buffer",
+    "name": "Used nail buffer",
+    "shop": "salon",
+    "section": "Waxing, manicure and pedicure items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-broken-nail-cutter",
+    "name": "Broken nail cutter",
+    "shop": "salon",
+    "section": "Waxing, manicure and pedicure items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-used-toe-separators",
+    "name": "Used toe separators",
+    "shop": "salon",
+    "section": "Waxing, manicure and pedicure items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-acetone-soaked-cotton",
+    "name": "Acetone-soaked cotton",
+    "shop": "salon",
+    "section": "Waxing, manicure and pedicure items",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red"
+  },
+  {
+    "id": "salon-used-pedicure-blade",
+    "name": "Used pedicure blade",
+    "shop": "salon",
+    "section": "Waxing, manicure and pedicure items",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red – sharps container"
+  },
+  {
+    "id": "salon-natural-henna-leaves",
+    "name": "Natural henna leaves",
+    "shop": "salon",
+    "section": "Hair colouring and treatment items",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "salon-pure-natural-henna-paste",
+    "name": "Pure natural henna paste",
+    "shop": "salon",
+    "section": "Hair colouring and treatment items",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "salon-leftover-chemical-hair-dye",
+    "name": "Leftover chemical hair dye",
+    "shop": "salon",
+    "section": "Hair colouring and treatment items",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red"
+  },
+  {
+    "id": "salon-hair-colour-developer-residue",
+    "name": "Hair colour developer residue",
+    "shop": "salon",
+    "section": "Hair colouring and treatment items",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red"
+  },
+  {
+    "id": "salon-hair-bleaching-powder",
+    "name": "Hair bleaching powder",
+    "shop": "salon",
+    "section": "Hair colouring and treatment items",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red"
+  },
+  {
+    "id": "salon-clean-aluminium-foil",
+    "name": "Clean aluminium foil",
+    "shop": "salon",
+    "section": "Hair colouring and treatment items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-hair-dye-contaminated-foil",
+    "name": "Hair dye-contaminated foil",
+    "shop": "salon",
+    "section": "Hair colouring and treatment items",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red"
+  },
+  {
+    "id": "salon-empty-hair-serum-bottle",
+    "name": "Empty hair serum bottle",
+    "shop": "salon",
+    "section": "Hair colouring and treatment items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-empty-hair-spray-aerosol-can",
+    "name": "Empty hair spray aerosol can",
+    "shop": "salon",
+    "section": "Hair colouring and treatment items",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red – separate collection"
+  },
+  {
+    "id": "salon-chemical-contaminated-gloves",
+    "name": "Chemical-contaminated gloves",
+    "shop": "salon",
+    "section": "Hair colouring and treatment items",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red"
+  },
+  {
+    "id": "salon-plastic-shower-cap",
+    "name": "Plastic shower cap",
+    "shop": "salon",
+    "section": "Hair colouring and treatment items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-disposable-plastic-hair-cutting-cape",
+    "name": "Disposable plastic hair-cutting cape",
+    "shop": "salon",
+    "section": "Hair colouring and treatment items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-cardboard-boxes",
+    "name": "Cardboard boxes",
+    "shop": "salon",
+    "section": "General salon and parlour items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-plastic-water-bottles",
+    "name": "Plastic water bottles",
+    "shop": "salon",
+    "section": "General salon and parlour items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-paper-cups",
+    "name": "Paper cups",
+    "shop": "salon",
+    "section": "General salon and parlour items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-plastic-cups",
+    "name": "Plastic cups",
+    "shop": "salon",
+    "section": "General salon and parlour items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-tea-leaves",
+    "name": "Tea leaves",
+    "shop": "salon",
+    "section": "General salon and parlour items",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "salon-coffee-grounds",
+    "name": "Coffee grounds",
+    "shop": "salon",
+    "section": "General salon and parlour items",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "salon-leftover-food",
+    "name": "Leftover food",
+    "shop": "salon",
+    "section": "General salon and parlour items",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "salon-old-cloth-towels",
+    "name": "Old cloth towels",
+    "shop": "salon",
+    "section": "General salon and parlour items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-used-disposable-face-masks",
+    "name": "Used disposable face masks",
+    "shop": "salon",
+    "section": "General salon and parlour items",
+    "destinationId": "sanitary-bin",
+    "sourceBin": "⚫ Sanitary"
+  },
+  {
+    "id": "salon-used-hygiene-gloves",
+    "name": "Used hygiene gloves",
+    "shop": "salon",
+    "section": "General salon and parlour items",
+    "destinationId": "sanitary-bin",
+    "sourceBin": "⚫ Sanitary"
+  },
+  {
+    "id": "salon-used-cotton-buds",
+    "name": "Used cotton buds",
+    "shop": "salon",
+    "section": "General salon and parlour items",
+    "destinationId": "sanitary-bin",
+    "sourceBin": "⚫ Sanitary"
+  },
+  {
+    "id": "salon-blood-stained-cotton",
+    "name": "Blood-stained cotton",
+    "shop": "salon",
+    "section": "General salon and parlour items",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red – separate collection"
+  },
+  {
+    "id": "salon-used-batteries",
+    "name": "Used batteries",
+    "shop": "salon",
+    "section": "General salon and parlour items",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red – battery collection"
+  },
+  {
+    "id": "salon-broken-hair-dryer",
+    "name": "Broken hair dryer",
+    "shop": "salon",
+    "section": "General salon and parlour items",
+    "destinationId": "ewaste-bin",
+    "sourceBin": "🟠 E-waste collection"
+  },
+  {
+    "id": "salon-broken-hair-straightener",
+    "name": "Broken hair straightener",
+    "shop": "salon",
+    "section": "General salon and parlour items",
+    "destinationId": "ewaste-bin",
+    "sourceBin": "🟠 E-waste collection"
+  },
+  {
+    "id": "salon-broken-electric-trimmer",
+    "name": "Broken electric trimmer",
+    "shop": "salon",
+    "section": "General salon and parlour items",
+    "destinationId": "ewaste-bin",
+    "sourceBin": "🟠 E-waste collection"
+  },
+  {
+    "id": "salon-fused-led-bulb",
+    "name": "Fused LED bulb",
+    "shop": "salon",
+    "section": "General salon and parlour items",
+    "destinationId": "ewaste-bin",
+    "sourceBin": "🟠 E-waste collection"
+  },
+  {
+    "id": "salon-broken-cfl-bulb",
+    "name": "Broken CFL bulb",
+    "shop": "salon",
+    "section": "General salon and parlour items",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red – special collection"
+  },
+  {
+    "id": "salon-plastic-carry-bags",
+    "name": "Plastic carry bags",
+    "shop": "salon",
+    "section": "General salon and parlour items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "salon-paper-receipts",
+    "name": "Paper receipts",
+    "shop": "salon",
+    "section": "General salon and parlour items",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "confectionery-chocolate-leftovers",
+    "name": "Chocolate leftovers",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "confectionery-chocolate-wrappers",
+    "name": "Chocolate wrappers",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "confectionery-candy-leftovers",
+    "name": "Candy leftovers",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "confectionery-candy-wrappers",
+    "name": "Candy wrappers",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "confectionery-chewing-gum",
+    "name": "Chewing gum",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "confectionery-biscuits",
+    "name": "Biscuits",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "confectionery-biscuit-packets",
+    "name": "Biscuit packets",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "confectionery-cake",
+    "name": "Cake",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "confectionery-pastries",
+    "name": "Pastries",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "confectionery-muffins",
+    "name": "Muffins",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "confectionery-cupcakes",
+    "name": "Cupcakes",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "confectionery-doughnuts",
+    "name": "Doughnuts",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "confectionery-lollipop-leftovers",
+    "name": "Lollipop leftovers",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "confectionery-plastic-lollipop-sticks",
+    "name": "Plastic lollipop sticks",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "confectionery-toffee-wrappers",
+    "name": "Toffee wrappers",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "confectionery-indian-sweets-mithai",
+    "name": "Indian sweets (Mithai)",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "confectionery-cookies",
+    "name": "Cookies",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "confectionery-wafers",
+    "name": "Wafers",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "confectionery-wafer-packets",
+    "name": "Wafer packets",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "confectionery-ice-cream-leftovers",
+    "name": "Ice cream leftovers",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "confectionery-plastic-ice-cream-cups",
+    "name": "Plastic ice cream cups",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "confectionery-plastic-ice-cream-spoons",
+    "name": "Plastic ice cream spoons",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "confectionery-jelly-and-gummy-candies",
+    "name": "Jelly and gummy candies",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "confectionery-marshmallows",
+    "name": "Marshmallows",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "confectionery-cotton-candy",
+    "name": "Cotton candy",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "confectionery-popcorn-leftovers",
+    "name": "Popcorn leftovers",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "wet-bin",
+    "sourceBin": "🟢 Green"
+  },
+  {
+    "id": "confectionery-empty-chocolate-boxes",
+    "name": "Empty chocolate boxes",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "confectionery-empty-sweet-boxes",
+    "name": "Empty sweet boxes",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "confectionery-aluminium-foil-wrappers",
+    "name": "Aluminium foil wrappers",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "confectionery-plastic-sweet-containers",
+    "name": "Plastic sweet containers",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "confectionery-birthday-candles",
+    "name": "Birthday candles",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "dry-bin",
+    "sourceBin": "🔵 Blue"
+  },
+  {
+    "id": "confectionery-used-batteries-from-musical-cake-toppers",
+    "name": "Used batteries from musical cake toppers",
+    "shop": "confectionery",
+    "section": "Confectionery",
+    "destinationId": "hazardous-bin",
+    "sourceBin": "🔴 Red"
+  }
+]

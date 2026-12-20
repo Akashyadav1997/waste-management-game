@@ -1,3 +1,4 @@
+import { getShopTrack, shopItems, type LearningProfile } from './shop/catalogue';
 import { wasteItems } from './wasteItems';
 import type { Chapter, WasteCategory } from '../game/types';
 
@@ -107,19 +108,41 @@ function chapterItemIds(chapterId: string): string[] {
   ).flat();
 }
 
-export const chapters: Chapter[] = chapterDefinitions.map((chapter) => ({
+export const archivedChapters: Chapter[] = chapterDefinitions.map((chapter) => ({
   ...chapter,
   itemIds: chapterItemIds(chapter.id),
 }));
 
-export const firstChapterId = chapters[0].id;
+// Chapter 2 has two mutually exclusive shop variants. Retired chapters remain
+// in the catalogue for their assets, but are never returned by getChapter.
+export const chapters: Chapter[] = [archivedChapters[0], ...(['salon', 'confectionery'] as const).map(track => ({
+  id: track,
+  order: 2,
+  title: track === 'salon' ? 'Salon & Beauty Parlour' : 'The Confectionery Shop',
+  scene: 'bathroom' as const,
+  unlockAfter: 'kitchen',
+  itemsPerRound: 6,
+  intro: ['Welcome to your shop sorting challenge.', 'Choose an item, then choose its collection point.'],
+  objective: track === 'salon' ? 'Sort hair, cosmetics, hygiene items and salon equipment with care.' : 'Separate sweet leftovers, wrappers and confectionery packaging.',
+  itemIds: (() => {
+    const groups = ['wet-bin', 'dry-bin', 'sanitary-bin', 'hazardous-bin', 'ewaste-bin'].map(bin => shopItems.filter(item => item.shop === track && item.destinationId === bin));
+    return Array.from({ length: Math.max(...groups.map(group => group.length)) }, (_, i) => groups.flatMap(group => group[i] ? [group[i].id] : [])).flat();
+  })(),
+  destinationIds: track === 'salon' ? ['wet-bin', 'dry-bin', 'sanitary-bin', 'hazardous-bin', 'ewaste-bin'] : ['wet-bin', 'dry-bin', 'hazardous-bin'],
+  completion: 'Your shop waste is separated. You know what needs special collection.',
+}))];
 
-export function getChapter(chapterId: string): Chapter | undefined {
-  return chapters.find((chapter) => chapter.id === chapterId);
+export function availableChapters(profile?: LearningProfile): Chapter[] {
+  const track = getShopTrack(profile);
+  return chapters.filter(chapter => chapter.id === 'kitchen' || chapter.id === track);
 }
 
-export function nextChapterId(chapterId: string): string | undefined {
-  const chapter = getChapter(chapterId);
-  if (!chapter) return undefined;
-  return chapters.find((candidate) => candidate.order === chapter.order + 1)?.id;
+export const firstChapterId = 'kitchen';
+export function getChapter(chapterId: string): Chapter | undefined {
+  return chapters.find(chapter => chapter.id === chapterId);
+}
+export function nextChapterId(chapterId: string, profile?: LearningProfile): string | undefined {
+  const available = availableChapters(profile);
+  const index = available.findIndex(chapter => chapter.id === chapterId);
+  return index < 0 ? undefined : available[index + 1]?.id;
 }

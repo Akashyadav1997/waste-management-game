@@ -1,3 +1,4 @@
+import { shopTypes } from '../data/shop/catalogue';
 export const professions = ['Student', 'Household', 'House-helper', 'Office', 'Godown', 'Restaurant', 'Cafeteria', 'Mess', 'Hospital', 'Lab', 'Clinic', 'Chemist shop', 'Shopkeeper', 'Small or medium business', 'Other'] as const;
 export type Registration = {
   profession: string; subcategory: string; gender: string; name: string; age: number; phone: string; familyCount: number;
@@ -6,6 +7,7 @@ export type Registration = {
 export function validateRegistration(p: Registration): string | undefined {
   if (!professions.includes(p.profession as typeof professions[number])) return 'Choose a profession.';
   if (typeof p.subcategory !== 'string' || p.subcategory.length > 100 || (!['Student', 'Household', 'House-helper', 'Office'].includes(p.profession) && !p.subcategory.trim())) return 'Enter your profession or business details (up to 100 characters).';
+  if (p.profession === 'Shopkeeper' && !shopTypes.includes(p.subcategory)) return 'Choose a type of shop.';
   if (!['', 'Female', 'Male', 'Other', 'Prefer not to say'].includes(p.gender)) return 'Choose a gender option or leave it blank.';
   if (!p.name.trim() || p.name.length > 100) return 'Enter a name of up to 100 characters.';
   if (!Number.isInteger(p.age) || p.age < 3 || p.age > 120) return 'Enter an age from 3 to 120.';

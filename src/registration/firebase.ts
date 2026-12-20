@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { connectAuthEmulator, getAuth, signInAnonymously } from 'firebase/auth';
+import { connectAuthEmulator, getAuth } from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
 
 let services: ReturnType<typeof initialize> | undefined;
@@ -21,9 +21,14 @@ function initialize() {
   }
   return { auth, db };
 }
-export async function registrationServices() {
+export function firebaseServices() {
   services ??= initialize();
-  await services.auth.authStateReady();
-  const user = services.auth.currentUser ?? (await signInAnonymously(services.auth)).user;
-  return { db: services.db, uid: user.uid };
+  return services;
+}
+export async function registrationServices() {
+  const { auth, db } = firebaseServices();
+  await auth.authStateReady();
+  const user = auth.currentUser;
+  if (!user || !user.emailVerified) throw new Error('registration/unauthorized');
+  return { db, uid: user.uid };
 }

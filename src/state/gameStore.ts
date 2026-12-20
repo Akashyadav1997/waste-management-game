@@ -1,20 +1,25 @@
+import type { LearningProfile } from '../data/shop/catalogue';
 import { audioController } from '../game/audio';
 import { getSortingRound } from '../game/rounds';
 import { create } from 'zustand';
-import { chapters, firstChapterId, getChapter } from '../data/chapters';
+import { availableChapters, firstChapterId, getChapter } from '../data/chapters';
 import { addCompletedChapter, addCompletedItem, calculateUnlocked } from '../game/progression';
 import { chapterCompleted, getFeedback } from '../game/rules';
 import type { Feedback, GameSettings, GameStatus, SavedProgress, RunIdentity } from '../game/types';
 import { clearProgress, createDefaultSave, defaultSettings, loadProgress, saveProgress } from './storage';
 
-type Screen = 'title' | 'chapters' | 'game' | 'complete';
+type Screen = 'title' | 'registration' | 'programmeIntro' | 'game' | 'complete';
 
 type GameState = {
+  profile?: LearningProfile;
+  dismissProgrammeVideo: () => void;
+  videoPending: boolean;
+  dismissVideo: () => void;
   run: RunIdentity;
   prepareRegistration: () => string;
   acknowledgeAchievement: (runId: string, registrationId: string) => void;
   dismissInvitation: () => void;
-  startRegisteredRun: (registrationId: string) => void;
+  startRegisteredRun: (registrationId: string, profile: LearningProfile) => void;
   screen: Screen;
   status: GameStatus;
   chapterId: string;
@@ -30,7 +35,6 @@ type GameState = {
   hydrate: () => void;
   startNew: () => void;
   continueGame: () => void;
-  openChapters: () => void;
   openTitle: () => void;
   startChapter: (chapterId: string) => void;
   replayChapter: (chapterId: string) => void;
@@ -43,9 +47,10 @@ type GameState = {
   resetProgress: () => void;
 };
 
-function persist(state: Pick<GameState, 'completedChapters' | 'unlockedChapters' | 'chapterId' | 'settings' | 'run'>): void {
+function persist(state: Pick<GameState, 'completedChapters' | 'unlockedChapters' | 'chapterId' | 'settings' | 'run' | 'profile'>): void {
   const progress: SavedProgress = {
     version: 1,
+    profile: state.profile,
     run: state.run,
     completedChapters: state.completedChapters,
     unlockedChapters: state.unlockedChapters,
@@ -56,6 +61,16 @@ function persist(state: Pick<GameState, 'completedChapters' | 'unlockedChapters'
 }
 
 export const useGameStore = create<GameState>((set, get) => ({
+  profile: undefined,
+  videoPending: false,
+  dismissVideo: () => set({ videoPending: false, status: get().chapterId === 'kitchen' ? 'intro' : 'playing' }),
+  dismissProgrammeVideo: () => {
+    if (!get().run.registrationId || !get().profile) return;
+    set({ run: { ...get().run, programmeIntroSeen: true } });
+    get().startChapter(firstChapterId);
+    // The registration video is also Chapter 1's entry video: do not show it twice.
+    get().dismissVideo();
+  },
   run: { id: crypto.randomUUID() },
   screen: 'title',
   status: 'intro',
@@ -71,12 +86,13 @@ export const useGameStore = create<GameState>((set, get) => ({
     const progress = loadProgress();
     set({
       run: progress.run ?? { id: crypto.randomUUID() },
+      profile: progress.profile,
       completedChapters: progress.completedChapters,
       unlockedChapters: progress.unlockedChapters,
       chapterId: progress.lastChapterId ?? firstChapterId,
       // Each app visit starts in Hindi; the toggle can select English for this visit.
       settings: { ...progress.settings, language: 'hi' },
-      saveAvailable: progress.completedChapters.length > 0 || Boolean(progress.lastChapterId),
+      saveAvailable: Boolean(progress.run?.registrationId && progress.profile),
     });
     if (progress.lastChapterId || progress.completedChapters.length) persist(get());
   },
@@ -100,18 +116,15 @@ export const useGameStore = create<GameState>((set, get) => ({
     persist({ ...get(), run });
     set({ run });
   },
-  startRegisteredRun: (registrationId) => {
-    get().startNew();
-    const run = { ...get().run, registrationId };
-    persist({ ...get(), run });
-    set({ run });
-  },
-  startNew: () => {
+  startRegisteredRun: (registrationId, { profession, subcategory }) => {
+    audioController.stopAll();
     clearProgress();
     const fresh = createDefaultSave();
     set({
-      run: { id: crypto.randomUUID() },
-      screen: 'chapters',
+      run: { id: crypto.randomUUID(), registrationId, programmeIntroSeen: false },
+      profile: { profession, subcategory },
+      screen: 'programmeIntro',
+      videoPending: false,
       status: 'intro',
       chapterId: firstChapterId,
       selectedItemId: undefined,
@@ -120,32 +133,45 @@ export const useGameStore = create<GameState>((set, get) => ({
       completedChapters: fresh.completedChapters,
       unlockedChapters: fresh.unlockedChapters,
       feedback: undefined,
-      settings: get().settings,
-      saveAvailable: false,
+      saveAvailable: true,
       busy: false,
     });
     persist(get());
   },
+  // Opening the form does not discard an existing participant's saved run.
+  startNew: () => {
+    audioController.stopAll();
+    set({ screen: 'registration', videoPending: false, selectedItemId: undefined, feedback: undefined });
+  },
   continueGame: () => {
     const progress = loadProgress();
+    if (!progress.run?.registrationId || !progress.profile) { get().startNew(); return; }
     const chapterId = progress.lastChapterId && progress.unlockedChapters.includes(progress.lastChapterId) ? progress.lastChapterId : firstChapterId;
     set({
-      screen: chapters.every(c => progress.completedChapters.includes(c.id)) ? 'complete' : 'chapters',
+      screen: !progress.run.programmeIntroSeen ? 'programmeIntro' : 'complete',
       status: 'intro',
       chapterId,
       run: progress.run ?? { id: crypto.randomUUID() },
+      profile: progress.profile,
       completedChapters: progress.completedChapters,
       unlockedChapters: progress.unlockedChapters,
       settings: progress.settings,
       saveAvailable: true,
     });
+    if (progress.run.programmeIntroSeen) {
+      const next = availableChapters(progress.profile).find(chapter => !progress.completedChapters.includes(chapter.id));
+      if (next) get().startChapter(next.id);
+    }
   },
-  openChapters: () => set({ screen: 'chapters', status: 'intro', selectedItemId: undefined, feedback: undefined }),
   openTitle: () => set({ screen: 'title', status: 'intro', selectedItemId: undefined, feedback: undefined }),
   startChapter: (chapterId) => {
-    if (!get().unlockedChapters.includes(chapterId)) return;
+    if (!get().run.registrationId || !get().profile) { get().startNew(); return; }
+    if (!get().run.programmeIntroSeen) { set({ screen: 'programmeIntro' }); return; }
+    if (!get().unlockedChapters.includes(chapterId) || !availableChapters(get().profile).some(chapter => chapter.id === chapterId)) return;
+    audioController.stopSpeech(true);
     set({
       screen: 'game',
+      videoPending: true,
       status: 'intro',
       chapterId,
       selectedItemId: undefined,
@@ -156,21 +182,10 @@ export const useGameStore = create<GameState>((set, get) => ({
     });
     persist({ ...get(), chapterId });
   },
-  replayChapter: (chapterId) => {
-    set({
-      screen: 'game',
-      status: 'intro',
-      chapterId,
-      selectedItemId: undefined,
-      completedItemIds: [],
-      sortedDestinations: {},
-      feedback: undefined,
-      busy: false,
-    });
-  },
+  replayChapter: (chapterId) => get().startChapter(chapterId),
   selectItem: (itemId) => {
     const state = get();
-    if (state.busy || state.status !== 'playing' || state.completedItemIds.includes(itemId ?? '')) return;
+    if (!state.run.registrationId || !state.run.programmeIntroSeen || state.screen !== 'game' || state.videoPending || state.busy || state.status !== 'playing' || state.completedItemIds.includes(itemId ?? '')) return;
     const chapter = getChapter(state.chapterId);
     if (itemId && (!chapter || !getSortingRound(chapter, state.completedItemIds).itemIds.includes(itemId))) return;
     set({ selectedItemId: itemId, status: itemId ? 'playing' : get().status });
@@ -178,8 +193,8 @@ export const useGameStore = create<GameState>((set, get) => ({
   submitDestination: (itemId, destinationId) => {
     const state = get();
     const chapter = getChapter(state.chapterId);
-    if (state.busy || state.status !== 'playing' || !chapter || state.completedItemIds.includes(itemId)) {
-      return state.feedback ?? getFeedback(itemId, destinationId);
+    if (!state.run.registrationId || !state.run.programmeIntroSeen || state.screen !== 'game' || state.videoPending || state.busy || state.status !== 'playing' || !chapter || state.completedItemIds.includes(itemId)) {
+      return { itemId, destinationId, correct: false, title: 'Not ready', message: 'Start the chapter and choose an available item first.' };
     }
 
     if (!getSortingRound(chapter, state.completedItemIds).itemIds.includes(itemId) || !chapter.destinationIds.includes(destinationId)) {
@@ -198,7 +213,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     const nextStatus = feedback.correct && chapterCompleted(chapter, completedItemIds) ? 'chapterComplete' : 'playing';
     const completedChapters =
       nextStatus === 'chapterComplete' ? addCompletedChapter(state.completedChapters, chapter.id) : state.completedChapters;
-    const unlockedChapters = calculateUnlocked(completedChapters);
+    const unlockedChapters = calculateUnlocked(completedChapters, state.profile);
 
     // Commit local completion before rendering the celebration or its invitation.
     persist({ ...state, completedChapters, unlockedChapters });
@@ -223,6 +238,9 @@ export const useGameStore = create<GameState>((set, get) => ({
   completeChapter: () => set({ status: 'chapterComplete', feedback: undefined }),
   goNext: () => {
     const state = get();
+    if (!state.run.registrationId || !state.profile) { get().startNew(); return; }
+    if (!state.run.programmeIntroSeen) { set({ screen: 'programmeIntro' }); return; }
+    const chapters = availableChapters(state.profile);
     const current = chapters.find((chapter) => chapter.id === state.chapterId);
     const next = current ? chapters.find((chapter) => chapter.order === current.order + 1) : undefined;
     if (!next) {
@@ -232,7 +250,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     if (state.unlockedChapters.includes(next.id)) {
       get().startChapter(next.id);
     } else {
-      set({ screen: 'chapters' });
+      get().startChapter(firstChapterId);
     }
   },
   updateSettings: (settings) => {
@@ -247,6 +265,8 @@ export const useGameStore = create<GameState>((set, get) => ({
     const fresh = createDefaultSave();
     set({
       run: { id: crypto.randomUUID() },
+      profile: undefined,
+      videoPending: false,
       screen: 'title',
       status: 'intro',
       chapterId: firstChapterId,

@@ -1,0 +1,93 @@
+.chapter-video-modal{border:0;border-radius:26px;padding:0;max-width:560px;width:calc(100% - 32px);box-shadow:0 30px 100px #112c3c44;color:#254536}.chapter-video-modal::backdrop{background:#15352de0;backdrop-filter:blur(8px)}.video-placeholder{height:220px;background:radial-gradient(ellipse at top,#41685b,#193b31);display:grid;place-content:center;gap:20px;text-align:center;color:#e6efcf}.video-placeholder>span{display:grid;place-items:center;margin:auto;width:76px;height:76px;border:1px solid #c7dcb74d;border-radius:50%;font-size:26px}.video-placeholder small{letter-spacing:2px;font-size:10px}.video-modal-copy{padding:32px}.video-modal-copy h1{font-size:28px;line-height:1.2;margin:12px 0}.video-modal-copy p{line-height:1.7;color:#607168}.video-modal-copy button{margin:12px 8px 0 0}
+/* Scene-first play: loose props on one continuous counter. */
+.shop-game { --shop-ink:#294e42; position:relative; padding:16px max(20px,calc((100% - 1180px)/2)) 18px; color:var(--shop-ink); background:#f5f0e5; }
+.shop-game-header { display:flex; align-items:center; justify-content:space-between; gap:20px; margin:0 0 12px; }
+.shop-game .eyebrow { font-size:10px; font-weight:800; letter-spacing:2px; color:#83927c; }
+.shop-game h1 { margin:6px 0 0; font-size:clamp(22px,2.5vw,32px); line-height:1.2; letter-spacing:-.7px; }
+.shop-header-actions { display:flex; align-items:center; gap:24px; }
+.shop-score { display:grid; grid-template-columns:auto auto; column-gap:8px; align-items:center; color:#80683d; }
+.shop-score>span { grid-row:1/3; color:#c6a059; font-size:28px; }
+.shop-score strong { font-size:27px; line-height:1; }
+.shop-score small { font-size:8px; letter-spacing:1.3px; margin-top:4px; }
+.shop-music-button { border:1px solid #d8ddcb; border-radius:30px; background:#fffaf0; padding:10px 16px; font-size:12px; color:#5c7257; font-weight:700; cursor:pointer; }
+.shop-music-button[aria-pressed=true] { background:#e2edd9; }
+.shop-progress { display:flex; align-items:center; gap:18px; margin:0 0 15px; font-size:11px; font-weight:700; color:#718069; }
+.shop-progress progress { flex:1; min-width:20px; height:5px; border:0; border-radius:10px; overflow:hidden; accent-color:#77976a; }
+.shop-progress progress::-webkit-progress-bar { background:#e1e5d5; }
+.shop-progress progress::-webkit-progress-value { background:#77976a; border-radius:10px; }
+.shop-stage { position:relative; height:clamp(540px,66vh,680px); isolation:isolate; overflow:hidden; border-radius:22px; background:#e9deca; box-shadow:0 2px 2px #6e5e4012,0 16px 40px #6e5e4012; }
+.shop-three-canvas { width:100%; height:100%; }
+.shop-stage-instruction { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:0 2px 10px; font-size:13px; font-weight:700; color:#4d6255; }
+.shop-stage-instruction small { font-size:11px; font-weight:500; color:#8a896f; }
+.shop-room-sign { width:200px; text-align:center; color:#f8e9c9; font:italic 26px Georgia,serif; pointer-events:none; }
+.shop-room-sign small { display:block; margin-top:9px; font:8px sans-serif; letter-spacing:2px; }
+.shop-bin-symbol { pointer-events:none; font-weight:900; font-size:20px; color:#344f46; }
+.scene-target { appearance:none; position:relative; border:0; background:none; border-radius:16px; color:#344b40; cursor:pointer; padding:0; font:inherit; }
+.shop-item.scene-target { width:215px; height:170px; margin-top:-142px; display:flex; flex-direction:column; justify-content:end; align-items:center; cursor:grab; }
+.scene-item-label { display:block; max-width:210px; padding:5px 10px; border-radius:20px; background:#fff8e5e0; font-size:13px; font-weight:700; line-height:1.35; transition:background .16s,color .16s; }
+.shop-item:hover .scene-item-label,.shop-item.selected .scene-item-label { background:#426b57; color:#fff7df; }
+.shop-item.selected .scene-item-label::before { content:'• '; color:#e6d28f; }
+.shop-bin.scene-target { width:166px; height:245px; margin-top:-221px; display:flex; align-items:end; justify-content:center; }
+.scene-bin-label { display:block; padding:5px 8px; border-radius:14px; font-size:12px; font-weight:800; line-height:1.35; background:#fff8e9dc; }
+.shop-bin.ready .scene-bin-label { background:#fff4ce; box-shadow:0 0 0 1px #d2b875; }
+.shop-bin:hover .scene-bin-label { background:#ffffff; box-shadow:0 2px 10px #5a553a25; }
+.shop-bin.celebrate .scene-bin-label { background:#d3e9bd; }
+.scene-target:focus-visible { outline:3px solid #376681; outline-offset:3px; background:#fff8db22; }
+.shop-guide-panel { display:flex; align-items:center; gap:18px; margin-top:16px; padding:8px 20px 8px 8px; background:#fcfaf1; border:1px solid #e7e5d6; border-radius:18px; }
+.shop-guide-portrait { display:flex; flex-direction:column; align-items:center; width:78px; flex-shrink:0; }
+.jyoti-shop-guide { width:70px; height:72px; }
+.shop-guide-portrait strong { font-size:11px; margin-top:-3px; color:#617959; }
+.shop-guide-copy { flex:1; min-width:0; }
+.shop-feedback { font-size:13px; line-height:1.65; color:#64705b; }
+.shop-feedback p { margin:0; }
+.shop-feedback.correct { color:#3c7747; }
+.shop-guide-actions { display:flex; gap:8px; align-items:center; flex-shrink:0; }
+.shop-listen-button { border:1px solid #d9dfcd; border-radius:24px; background:#ecf0e2; color:#526d4c; padding:10px 16px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+.shop-guide-panel .narration-status { margin-top:5px; font-size:11px; overflow-wrap:anywhere; }
+.shop-inspector { margin-top:4px; font-size:12px; line-height:1.7; color:#7a7f68; }
+.shop-inspector summary { cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+.shop-inspector p { margin:5px 0; }
+.shop-source { font-size:10px; color:#8b917b; margin-top:14px; line-height:1.6; }
+.shop-source summary { cursor:pointer; }
+.shop-complete { max-width:650px; margin:25px auto; padding:25px; text-align:center; border-radius:24px; background:#fff9e5; border:1px solid #e6d3a3; box-shadow:0 6px 0 #d9c69b; }
+.shop-complete>span { font-size:35px; color:#ba974c; }.shop-complete h2 { margin:8px; }.shop-complete p { font-size:14px; line-height:1.6; }.shop-complete button { margin:6px; }
+.chapter-video-modal .primary-button,.shop-game .primary-button { background:#177d48; color:white; border:1px solid #126339; box-shadow:0 3px 0 #0d5e34; padding:13px 20px; border-radius:12px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.chapter-video-modal .secondary-button,.shop-game .secondary-button { padding:9px 14px; border:1px solid #d9dfcd; border-radius:22px; background:#fffdf5; color:#64715a; font-weight:700; font-size:11px; cursor:pointer; }
+.shop-game button:focus-visible { outline:3px solid #376681; outline-offset:3px; }
+.mobile-sort-actions { display:none; }
+/* Same loose-item composition when WebGL is unavailable. */
+.shop-flat-scene { position:relative; height:100%; overflow:hidden; isolation:isolate; padding-top:55px; }
+.shop-flat-scene .shop-backdrop { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
+.shop-flat-bins { display:flex; justify-content:center; gap:20px; }.shop-flat-bins .shop-bin { margin:0; height:165px; flex-direction:column; align-items:center; }
+.shop-flat-bins svg { width:100px; height:140px; }
+.shop-flat-table { display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(2,170px); max-width:900px; margin:24px auto 0; padding:10px 40px 20px; border-radius:30% 30% 16px 16px / 8% 8% 16px 16px; background:linear-gradient(135deg,#ecdec0,#dcc097); box-shadow:0 9px 0 #be9769,0 25px 0 #798e79; }
+.shop-flat-table>div { display:flex; justify-content:center; }
+.shop-flat-table .shop-item { margin:0; height:165px; width:100%; }
+.shop-flat-table .shop-item-art { width:155px; height:135px; filter:drop-shadow(0 10px 4px #54463228); transition:transform .2s; }.shop-flat-table .selected .shop-item-art { transform:translateY(-9px); }
+@media(max-width:950px) { .shop-game { padding:18px 16px; }.shop-guide-panel { gap:12px; }.shop-guide-actions { flex-direction:column; }.shop-item.scene-target { width:140px; }.scene-item-label { max-width:140px; font-size:10px; }.shop-bin.scene-target { width:105px; } }
+@media(max-width:700px) {
+ .shop-game { padding:14px 10px 18px; }.shop-game-header { gap:8px; margin-bottom:13px; align-items:start; }.shop-game .eyebrow { font-size:8px; letter-spacing:1.1px; }.shop-game h1 { font-size:21px; letter-spacing:-.5px; max-width:260px; }.shop-header-actions { gap:8px; flex-direction:column-reverse; }.shop-score strong { font-size:22px; }.shop-score>span { font-size:22px; }.shop-score small { font-size:7px; }.shop-music-button { padding:6px 9px; font-size:9px; white-space:nowrap; }.shop-progress { font-size:9px; gap:10px; margin-bottom:10px; }
+ .shop-stage { height:clamp(420px,122vw,510px); border-radius:16px; }.shop-stage-instruction { font-size:11px; padding:0 1px 8px; gap:6px; align-items:start; }.shop-stage-instruction small { max-width:110px; text-align:right; }.shop-stage-instruction small { font-size:9px; }.shop-room-sign { width:130px; font-size:20px; }.shop-room-sign small { font-size:6px; letter-spacing:1px; }.shop-bin-symbol { font-size:12px; }
+ .shop-item.scene-target { width:clamp(80px,25vw,104px); height:clamp(80px,25vw,105px); margin-top:calc(27px - clamp(80px,25vw,105px)); }.scene-item-label { max-width:100%; font-size:9px; padding:4px 5px; border-radius:10px; }.shop-bin.scene-target { width:clamp(50px,16vw,66px); height:135px; margin-top:-112px; }.scene-bin-label { font-size:8px; padding:4px 3px; border-radius:8px; }
+ .shop-guide-panel { padding:10px; gap:8px; flex-wrap:wrap; }.shop-guide-portrait { width:56px; }.jyoti-shop-guide { width:56px; height:66px; }.shop-guide-portrait strong { font-size:10px; }.shop-feedback { font-size:11px; line-height:1.7; }.shop-guide-copy { flex-basis:calc(100% - 72px); }.shop-guide-actions { flex-direction:row; margin-left:64px; }.shop-listen-button { font-size:10px; padding:8px 13px; }.shop-inspector { font-size:10px; }
+ .shop-flat-scene { padding-top:35px; }.shop-flat-bins { gap:1px; }.shop-flat-bins .shop-bin { width:66px; height:110px; margin:0; }.shop-flat-bins svg { width:55px; height:80px; }.shop-flat-table { margin-top:20px; padding:10px 5px 20px; grid-template-rows:repeat(2,135px); }.shop-flat-table .shop-item { height:125px; margin:0; }.shop-flat-table .shop-item-art { width:85px; height:90px; }
+ .shop-game:has(.mobile-sort-actions) { padding-bottom:135px; }.mobile-sort-actions { display:block; position:fixed; bottom:0; left:0; right:0; z-index:40; background:#fffff8f5; backdrop-filter:blur(8px); padding:10px 10px max(10px,env(safe-area-inset-bottom)); border-top:1px solid #cedbca; box-shadow:0 -5px 25px #234b3018; }.mobile-sort-actions>span { font-size:10px; color:#48614f; display:block; margin-bottom:7px; }.mobile-sort-actions>div { display:flex; gap:5px; }.mobile-sort-actions button { flex:1; min-width:0; min-height:54px; background:#f4f7ef; border:1px solid #dbe3d7; border-radius:9px; padding:5px 2px; font-size:9px; color:#375140; line-height:1.3; font-weight:700; }.mobile-sort-actions i { display:block; margin:0 auto 3px; width:22px; height:22px; border-radius:6px; color:white; font-style:normal; font-size:13px; line-height:22px; }
+ .video-placeholder { height:170px; }.video-modal-copy { padding:24px; }.video-modal-copy h1 { font-size:24px; }
+}
+@media(prefers-reduced-motion:reduce) { .shop-item-art,.scene-item-label { transition:none!important; } }.reduce-motion .shop-item-art,.reduce-motion .scene-item-label { transition:none; }
+@keyframes shop-sorted { 0% { box-shadow:0 0 0 0 #81ad5670; } 100% { box-shadow:0 0 0 12px #81ad5600; } }
+.shop-bin.celebrate .scene-bin-label { animation:shop-sorted .6s ease-out; }
+.reduce-motion .shop-bin.celebrate .scene-bin-label { animation:none; }
+@media(prefers-reduced-motion:reduce) { .shop-bin.celebrate .scene-bin-label { animation:none; } }
+/* The non-WebGL view also fits the closer play surface without clipping a row. */
+.shop-flat-scene { display:flex; flex-direction:column; padding:24px 20px 28px; }
+.shop-flat-bins { flex-shrink:0; }
+.shop-flat-table { flex:1; min-height:0; width:min(900px,100%); grid-template-rows:repeat(2,minmax(0,1fr)); gap:8px; margin:16px auto 0; padding:8px 20px 12px; }
+.shop-flat-table .shop-item { height:100%; }
+.shop-flat-table .shop-item-art { flex:1; min-height:0; max-height:135px; }
+@media(max-width:700px) {
+ .shop-flat-scene { padding:20px 4px 24px; }
+ .shop-flat-table { margin-top:12px; padding:8px 5px 12px; }
+ .shop-flat-table .shop-item { height:100%; }
+ .shop-flat-table .shop-item-art { max-height:90px; }
+}

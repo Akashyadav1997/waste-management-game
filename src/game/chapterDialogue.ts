@@ -3,6 +3,8 @@ import { chapterOneLine, type NarrationLanguage, type NarrationLine } from './na
 
 type Dialogue = { title: string; intro: [string, string]; instruction: string; complete: string };
 export const hindiChapters: Record<string, Dialogue> = {
+  salon: { title: 'सैलून और ब्यूटी पार्लर', intro: ['अपने सैलून की चीज़ों को अलग करना सीखें।', 'एक चीज़ चुनें, फिर उसका सही संग्रह स्थान चुनें।'], instruction: 'बाल, पैकेट, स्वच्छता की चीज़ें और उपकरण अलग करें।', complete: 'शाबाश! दुकान का कचरा अलग हो गया है।' },
+  confectionery: { title: 'मिठाई की दुकान', intro: ['मिठाई की दुकान में आपका स्वागत है।', 'बची मिठाइयाँ और पैकेट अलग करें।'], instruction: 'एक चीज़ चुनें, फिर उसका सही डिब्बा चुनें।', complete: 'शाबाश! दुकान का कचरा अलग हो गया है।' },
   kitchen: { title: 'नाश्ते के कचरे की छँटाई', intro: ['', ''], instruction: '', complete: '' },
   drain: {
     title: 'नाली में कचरा न डालें',
@@ -62,7 +64,7 @@ export function chapterLine(chapter: Chapter, step: 'intro' | 'instruction' | 'c
   const data = hindiChapters[chapter.id];
   const text = language === 'hi'
     ? step === 'intro' ? data?.intro[index] : data?.[step]
-    : step === 'intro' ? englishIntros[chapter.id]?.[index] : step === 'complete' ? chapter.completion : chapter.objective;
+    : step === 'intro' ? (englishIntros[chapter.id] ?? chapter.intro)[index] : step === 'complete' ? chapter.completion : chapter.objective;
   if (!text?.trim()) throw new Error(`Missing ${language} ${chapter.id}/${step}/${index}`);
   return { text, language, priority: 'instruction', source: 'speech' };
 }

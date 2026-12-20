@@ -113,7 +113,6 @@ export function createNarrationPlayer() {
     active = line;
     publish({ line, status: 'loading' });
     let started = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
     const cleanup = () => {
       synth.removeEventListener('voiceschanged', tryVoice);
       if (timer) clearTimeout(timer);
@@ -173,7 +172,7 @@ export function createNarrationPlayer() {
     };
     cancelVoiceWait = cleanup;
     synth.addEventListener('voiceschanged', tryVoice);
-    timer = setTimeout(() => {
+    const timer = setTimeout(() => {
       tryVoice();
       if (token !== generation || started) return;
       audioDiagnostic('no suitable voice after 3 seconds', { language: line.language, preference: line.language === 'en' ? 'known female voice' : settings.hindiVoice ?? 'matching language' }, true);

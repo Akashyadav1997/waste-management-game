@@ -1,0 +1,18 @@
+.profession-field { display:grid; gap:8px; min-width:0; font-size:.95rem; font-weight:700; }
+.profession-field .profession-trigger { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:50px; margin:0; padding:12px 14px; border:1px solid #a6bb9a; border-radius:12px; color:#234b3b; background:#fff; font:inherit; font-weight:500; text-align:left; cursor:pointer; }
+.profession-trigger:hover { border-color:#64885d; }.profession-trigger[aria-expanded=true] { border-color:#597f52; box-shadow:0 0 0 3px #c2d4ad66; }
+.profession-path { color:#7b8876; font-size:.85em; }.profession-chevron { color:#54724f; font-size:22px; line-height:1; }
+.profession-cascade { position:fixed; z-index:100; display:flex; align-items:stretch; gap:0; width:550px; max-width:calc(100vw - 24px); pointer-events:none; filter:drop-shadow(0 10px 18px #23412c24); }
+.profession-menu-panel { display:flex; flex-direction:column; width:240px; min-width:0; max-height:inherit; background:#fffef9; border:1px solid #c8d3bd; border-radius:10px; overflow:hidden; pointer-events:auto; }
+.profession-shops-panel { width:310px; margin-left:-1px; border-left:2px solid #698966; }
+.profession-menu-heading { flex-shrink:0; padding:12px 14px; color:#7a8771; font-size:10px; font-weight:800; letter-spacing:.5px; border-bottom:1px solid #edf0e6; background:#f5f7ee; }
+.profession-menu-list { overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:5px; min-height:0; }
+.profession-cascade .profession-menu-list button { display:flex; align-items:center; gap:8px; width:100%; min-height:36px; margin:0; padding:8px 9px; border:0; border-radius:5px; color:#304e3c; background:transparent; font:inherit; font-size:12px; font-weight:500; line-height:1.4; text-align:left; cursor:pointer; }
+.profession-cascade .profession-menu-list button:hover,.profession-cascade .profession-menu-list button:focus,.profession-cascade .profession-menu-list .submenu-active { color:#fff; background:#317250; outline:none; }
+.profession-check { width:14px; flex-shrink:0; font-weight:800; color:inherit; }.profession-next { margin-left:auto; font-size:22px; line-height:16px; }
+.profession-cascade .profession-back { display:none; }
+@media(max-width:640px) {
+ .profession-cascade { width:calc(100vw - 24px); }.profession-menu-panel { width:100%; }.profession-shops-panel { border-left:1px solid #c8d3bd; margin:0; }.show-shops .profession-main-panel { display:none; }
+ .profession-cascade .profession-menu-list button { min-height:44px; font-size:14px; }.profession-menu-heading { font-size:11px; padding:10px 12px; }
+ .profession-cascade .profession-back { display:inline-flex; align-items:center; gap:5px; min-height:32px; padding:4px 7px; margin:0 10px 0 0; border:1px solid #ced9c3; border-radius:6px; background:#fffdf4; color:#4b6d47; font-size:11px; }
+}

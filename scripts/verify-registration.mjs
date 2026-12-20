@@ -45,7 +45,7 @@ try {
   await page.getByRole('heading',{name:'Registration saved',exact:true}).waitFor({timeout:30000});
   for(const [name,student] of [['Fictional Browser Second Student',true],['Fictional Browser Adult',false]]) {
     await page.getByRole('button',{name:'Register another participant',exact:true}).click();
-    if(!student) await page.getByLabel('Profession',{exact:true}).selectOption('Household');
+    if(!student) { await page.getByRole('button',{name:/^Profession or type of shop/}).click(); await page.getByRole('menuitemradio',{name:'Household',exact:true}).click(); }
     await fill(name,student);
     await page.getByRole('button',{name:'Submit registration',exact:true}).click({clickCount:2});
     await page.getByRole('heading',{name:'Registration saved',exact:true}).waitFor({timeout:30000});

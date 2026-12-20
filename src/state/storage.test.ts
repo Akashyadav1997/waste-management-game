@@ -20,7 +20,7 @@ describe('saved progress recovery', () => {
         settings: { effects: false },
       }),
     );
-    expect(save.unlockedChapters).toContain('drain');
+    expect(save.unlockedChapters).toEqual(['kitchen']);
     expect(save.settings.effects).toBe(false);
     expect(save.settings.lowQuality).toBe(false);
   });

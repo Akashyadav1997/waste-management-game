@@ -7,7 +7,7 @@ import { defaultSettings } from '../state/storage';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); useGameStore.setState({ settings: defaultSettings }); });
 it('makes muted narration visible even when sound effects are on', () => {
-  useGameStore.setState({ settings: { ...defaultSettings, narration: false, effects: true } });
+  useGameStore.setState({ settings: { ...defaultSettings, language: 'en', narration: false, effects: true } });
   render(<NarrationStatus mutedOnly />);
   expect(screen.getByText('Narration is off.')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Enable narration' }));
@@ -18,7 +18,7 @@ it('restores zero narration volume and replays the current line directly on enab
   const snapshot = { line, status: 'silent' as const };
   vi.spyOn(narrationPlayer, 'getSnapshot').mockReturnValue(snapshot);
   const play = vi.spyOn(narrationPlayer, 'play').mockImplementation(() => {});
-  useGameStore.setState({ settings: { ...defaultSettings, narrationVolume: 0 } });
+  useGameStore.setState({ settings: { ...defaultSettings, language: 'en', narrationVolume: 0 } });
   render(<NarrationStatus />);
   fireEvent.click(screen.getByRole('button', { name: 'Enable narration' }));
   expect(useGameStore.getState().settings.narrationVolume).toBe(0.9);

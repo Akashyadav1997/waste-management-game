@@ -1,9 +1,10 @@
-import { chapters, nextChapterId } from '../data/chapters';
+import type { LearningProfile } from '../data/shop/catalogue';
+import { availableChapters, nextChapterId } from '../data/chapters';
 
-export function calculateUnlocked(completedChapters: string[]): string[] {
+export function calculateUnlocked(completedChapters: string[], profile?: LearningProfile): string[] {
   const completed = new Set(completedChapters);
   const unlocked = new Set<string>(['kitchen']);
-  for (const chapter of chapters) {
+  for (const chapter of availableChapters(profile)) {
     if (!chapter.unlockAfter || completed.has(chapter.unlockAfter)) {
       unlocked.add(chapter.id);
     }
@@ -11,10 +12,10 @@ export function calculateUnlocked(completedChapters: string[]): string[] {
   return [...unlocked];
 }
 
-export function getNextPlayableChapter(currentChapterId: string, completedChapters: string[]): string | undefined {
-  const next = nextChapterId(currentChapterId);
+export function getNextPlayableChapter(currentChapterId: string, completedChapters: string[], profile?: LearningProfile): string | undefined {
+  const next = nextChapterId(currentChapterId, profile);
   if (!next) return undefined;
-  return calculateUnlocked(completedChapters).includes(next) ? next : undefined;
+  return calculateUnlocked(completedChapters, profile).includes(next) ? next : undefined;
 }
 
 export function addCompletedItem(completed: string[], itemId: string): string[] {

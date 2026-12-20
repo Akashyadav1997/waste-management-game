@@ -4,7 +4,7 @@ import { audioController } from '../game/audio';
 import { chapterTitle } from '../game/chapterDialogue';
 import { LanguageToggle } from './LanguageToggle';
 import { useEffect, useState } from 'react';
-import { chapters } from '../data/chapters';
+import { availableChapters } from '../data/chapters';
 import { ConfettiBurst } from './ConfettiBurst';
 
 export function CompletionCelebration({ completedChapters, reducedMotion, onReplay, onReset }: {
@@ -13,9 +13,11 @@ export function CompletionCelebration({ completedChapters, reducedMotion, onRepl
   onReplay: () => void;
   onReset: () => void;
 }) {
+  const profile = useGameStore(state => state.profile);
+  const chapters = availableChapters(profile);
   const settings = useGameStore(state => state.settings);
   const hi = settings.language === 'hi';
-  const body = hi ? 'शाबाश! तुमने ज्योति के साथ कचरा अलग किया, नालियाँ साफ़ रखना सीखा और जाना कि कब किसी बड़े की मदद लेनी है।' : 'Well done! You helped Jyoti sort waste. You learned to keep drains clear and ask an adult for help.';
+  const body = hi ? 'शाबाश! तुमने ज्योति के साथ कचरा अलग किया और अपना सीखने का सफ़र पूरा किया।' : 'Well done! You helped Jyoti separate waste and completed your learning path.';
   useEffect(() => {
     audioController.say({ text: body, language: settings.language, priority: 'instruction', source: 'speech' }, useGameStore.getState().settings, true);
     return () => audioController.stopSpeech(true);
@@ -53,11 +55,11 @@ export function CompletionCelebration({ completedChapters, reducedMotion, onRepl
           <p>{body}</p>
           <div className="completion-stats">
             <div><strong>{completedChapters.length}/{chapters.length}</strong><span>{hi ? 'अध्याय पूरे हुए' : 'chapters completed'}</span></div>
-            <div><strong>4</strong><span>{hi ? 'कचरे के प्रकार सीखे' : 'waste types explored'}</span></div>
+            <div><strong>{chapters.length === 1 ? 2 : profile?.subcategory === 'Confectionery shop' ? 3 : 5}</strong><span>{hi ? 'कचरे के प्रकार सीखे' : 'waste types explored'}</span></div>
           </div>
           <CompletionRegistration />
           <div className="title-actions">
-            <button type="button" className="lets-play-button" onClick={onReplay}>{hi ? 'अध्याय फिर खेलें' : 'Replay chapters'}</button>
+            <button type="button" className="lets-play-button" onClick={onReplay}>{hi ? 'सफ़र फिर शुरू करें' : 'Replay adventure'}</button>
             <button type="button" className="continue-button" onClick={onReset}>{hi ? 'प्रगति मिटाएँ' : 'Reset progress'}</button>
           </div>
         </div>

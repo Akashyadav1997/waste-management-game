@@ -5,6 +5,8 @@ import { narrationPlayer, type NarrationPriority } from './narration';
 let audioContext: AudioContext | undefined;
 let ambienceGain: GainNode | undefined;
 let ambienceOscillators: OscillatorNode[] = [];
+let ambienceScene = 'kitchen';
+let ambienceTimer: ReturnType<typeof setTimeout> | undefined;
 
 function getAudioContext(): AudioContext | undefined {
   try {
@@ -155,13 +157,15 @@ export const audioController = {
   stopSpeech(clearCaption = false) {
     narrationPlayer.stop(clearCaption);
   },
-  setAmbience(settings: GameSettings) {
-    const context = getAudioContext();
-    if (!context) return;
+  setAmbience(settings: GameSettings, scene = 'kitchen') {
     if (!settings.ambience || settings.ambienceVolume <= 0) {
       this.stopAmbience();
       return;
     }
+    const context = getAudioContext();
+    if (!context) return;
+    if (ambienceScene !== scene) this.stopAmbience();
+    ambienceScene = scene;
     if (ambienceGain) {
       ambienceGain.gain.setTargetAtTime(clampVolume(settings.ambienceVolume) * 0.05, context.currentTime, 0.18);
       return;
@@ -171,16 +175,42 @@ export const audioController = {
     ambienceGain.gain.setValueAtTime(clampVolume(settings.ambienceVolume) * 0.04, context.currentTime);
     ambienceGain.connect(context.destination);
 
-    ambienceOscillators = [96, 142].map((frequency) => {
+    const chord = scene === 'salon' ? [130.81, 196] : scene === 'confectionery' ? [146.83, 220] : [96, 142];
+    ambienceOscillators = chord.map((frequency) => {
       const oscillator = context.createOscillator();
-      oscillator.type = 'triangle';
+      oscillator.type = scene === 'kitchen' ? 'triangle' : 'sine';
       oscillator.frequency.value = frequency;
       oscillator.connect(ambienceGain!);
       oscillator.start();
       return oscillator;
     });
+    if (scene !== 'kitchen') {
+      // A quiet, original music-box phrase. All notes belong to the ambience bus,
+      // so changing volume, muting or leaving the scene also stops scheduled notes.
+      const notes = scene === 'salon' ? [261.63, 329.63, 392, 523.25, 440, 392, 329.63, 293.66] : [293.66, 369.99, 440, 587.33, 493.88, 440, 369.99, 329.63];
+      let index = 0;
+      const tick = () => {
+        if (!ambienceGain) return;
+        const note = context.createOscillator();
+        const envelope = context.createGain();
+        const now = context.currentTime;
+        note.type = 'sine';
+        note.frequency.setValueAtTime(notes[index++ % notes.length], now);
+        envelope.gain.setValueAtTime(0.0001, now);
+        envelope.gain.exponentialRampToValueAtTime(0.65, now + 0.025);
+        envelope.gain.exponentialRampToValueAtTime(0.0001, now + 1.25);
+        note.connect(envelope); envelope.connect(ambienceGain);
+        ambienceOscillators.push(note);
+        note.onended = () => { note.disconnect(); envelope.disconnect(); ambienceOscillators = ambienceOscillators.filter(active => active !== note); };
+        note.start(); note.stop(now + 1.3);
+        ambienceTimer = setTimeout(tick, index % 8 === 0 ? 2400 : 750);
+      };
+      tick();
+    }
   },
   stopAmbience() {
+    if (ambienceTimer) clearTimeout(ambienceTimer);
+    ambienceTimer = undefined;
     ambienceOscillators.forEach((oscillator) => {
       try {
         oscillator.stop();

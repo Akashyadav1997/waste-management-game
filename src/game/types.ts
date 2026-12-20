@@ -136,6 +136,7 @@ export type Feedback = {
 };
 
 export type RunIdentity = {
+  programmeIntroSeen?: boolean;
   id: string;
   registrationId?: string;
   pendingRegistrationId?: string;
@@ -144,6 +145,7 @@ export type RunIdentity = {
 };
 
 export type SavedProgress = {
+  profile?: import('../data/shop/catalogue').LearningProfile;
   run?: RunIdentity;
   version: 1;
   completedChapters: string[];

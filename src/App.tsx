@@ -1,5 +1,8 @@
+import { useMember } from './access/MemberContext';
+import { AccessGate } from './access/AccessGate';
+import { ChapterVideoModal } from './components/ChapterVideoModal';
+import { ShopGameScreen } from './components/ShopGameScreen';
 import { JoinProgrammeButton, RegistrationProvider } from './components/RegistrationExperience';
-import { NarrationStatus } from './components/NarrationStatus';
 import { EnglishNarrationSamples } from './components/EnglishNarrationSamples';
 import { HindiVoiceTest } from './components/HindiVoiceTest';
 import { LanguageToggle } from './components/LanguageToggle';
@@ -7,10 +10,7 @@ import { welcomeLine } from './game/welcome';
 import { useEffect, useMemo, useState } from 'react';
 import { binScheme, classificationSource } from './data/bins';
 import { useGameStore } from './state/gameStore';
-import { chapters } from './data/chapters';
-import { wasteItems } from './data/wasteItems';
 import { CompletionCelebration } from './components/CompletionCelebration';
-import { ChapterSelect } from './components/ChapterSelect';
 import { GameScreen } from './components/GameScreen';
 import { SettingsPanel } from './components/SettingsPanel';
 import { audioController } from './game/audio';
@@ -25,13 +25,14 @@ function hasWebGL(): boolean {
 }
 
 export default function App() {
-  return <RegistrationProvider><GameApp /></RegistrationProvider>;
+  return <AccessGate landing={onPlay => <GameApp onPlay={onPlay} />}><RegistrationProvider><GameApp enterOnMount /></RegistrationProvider></AccessGate>;
 }
 
-function GameApp() {
+function GameApp({ onPlay, enterOnMount = false }: { onPlay?: () => void; enterOnMount?: boolean }) {
+  const chapterId = useGameStore(state => state.chapterId);
+  const videoPending = useGameStore(state => state.videoPending);
   const screen = useGameStore((state) => state.screen);
   const hydrate = useGameStore((state) => state.hydrate);
-  const startNew = useGameStore((state) => state.startNew);
   const continueGame = useGameStore((state) => state.continueGame);
   const saveAvailable = useGameStore((state) => state.saveAvailable);
   const settings = useGameStore((state) => state.settings);
@@ -42,10 +43,16 @@ function GameApp() {
   const webglAvailable = useMemo(hasWebGL, []);
 
   useEffect(() => {
+    if (onPlay) return;
     hydrate();
-  }, [hydrate]);
+    if (enterOnMount) {
+      const state = useGameStore.getState();
+      if (state.saveAvailable) state.continueGame();
+      else state.startNew();
+    }
+  }, [hydrate, onPlay, enterOnMount]);
 
-  if (screen === 'title') {
+  if (onPlay || screen === 'title' || screen === 'registration') {
     return (
       <main className="app-shell title-shell student-home">
         <section className="title-scene refreshed-hero" aria-labelledby="game-title">
@@ -54,26 +61,13 @@ function GameApp() {
             <p className="hero-brand">Jyoti’s Clean World</p>
             <h1 id="game-title">Learn to sort waste at school. <span>Show your family how.</span></h1>
             <p className="title-desc">
-              Join Jyoti for six short adventures in the kitchen, school courtyard and neighbourhood. Then teach someone a sorting trick you learned.
+              Start with Jyoti’s kitchen adventure. Shopkeepers can then practise with salon, beauty parlour or confectionery items in a chapter made for their shop.
             </p>
-            <p className="learning-summary">{chapters.length} chapters · {wasteItems.length} everyday items · 4 kinds of waste</p>
+            <p className="learning-summary">Kitchen sorting for everyone · A second chapter for selected shops</p>
             <div className="title-actions">
-              <button
-                type="button"
-                className="lets-play-button"
-                aria-label="Play with Jyoti"
-                onClick={() => {
-                  window.dispatchEvent(new Event('stop-hindi-direct-test'));
-                  audioController.unlock();
-                  audioController.say(welcomeLine(settings.language), settings);
-                  startNew();
-                }}
-              >
-                <span className="play-icon" aria-hidden="true">▶</span>
-                <span>Play with Jyoti</span>
-              </button>
+              <>{onPlay ? <button type="button" className="lets-play-button" onClick={onPlay}>Play Game</button> : <JoinProgrammeButton primary />}</>
 
-              {saveAvailable && (
+              {!onPlay && saveAvailable && (
                 <button
                   type="button"
                   className="continue-button"
@@ -98,7 +92,6 @@ function GameApp() {
                 <span>Settings</span>
               </button>
             </div>
-            <JoinProgrammeButton />
             <div className="landing-language">
               <span>Choose your narration language / अपनी भाषा चुनें</span>
               <LanguageToggle />
@@ -265,14 +258,8 @@ function GameApp() {
     );
   }
 
-  if (screen === 'chapters') {
-    return (
-      <main className="app-shell">
-        <TopBar onSettings={() => setSettingsOpen(true)} currentScreen="chapters" />
-        <ChapterSelect />
-        {settingsOpen && <SettingsPanel onClose={() => setSettingsOpen(false)} />}
-      </main>
-    );
+  if (screen === 'programmeIntro') {
+    return <main className="app-shell"><ChapterVideoModal programme /></main>;
   }
 
   if (screen === 'complete') {
@@ -281,7 +268,7 @@ function GameApp() {
         <CompletionCelebration
           completedChapters={completedChapters}
           reducedMotion={settings.reducedMotion}
-          onReplay={() => useGameStore.getState().openChapters()}
+          onReplay={() => useGameStore.getState().replayChapter('kitchen')}
           onReset={() => { if (window.confirm(settings.language === 'hi' ? 'सारी सहेजी गई प्रगति मिटाएँ?' : 'Reset all saved progress?')) resetProgress(); }}
         />
         {settingsOpen && <SettingsPanel onClose={() => setSettingsOpen(false)} />}
@@ -291,8 +278,8 @@ function GameApp() {
 
   return (
     <main className="app-shell game-shell">
-      <TopBar onSettings={() => setSettingsOpen(true)} currentScreen="game" />
-      <GameScreen webglAvailable={webglAvailable} reducedMotion={settings.reducedMotion} />
+      <TopBar onSettings={() => setSettingsOpen(true)} />
+      {videoPending ? <ChapterVideoModal /> : chapterId === 'kitchen' ? <GameScreen webglAvailable={webglAvailable} reducedMotion={settings.reducedMotion} /> : <ShopGameScreen key={chapterId} webglAvailable={webglAvailable} />}
       {settingsOpen && <SettingsPanel onClose={() => setSettingsOpen(false)} />}
     </main>
   );
@@ -300,43 +287,28 @@ function GameApp() {
 
 function TopBar({
   onSettings,
-  currentScreen,
 }: {
   onSettings: () => void;
-  currentScreen: 'chapters' | 'game';
 }) {
-  const openChapters = useGameStore((state) => state.openChapters);
+  const member = useMember();
   const openTitle = useGameStore((state) => state.openTitle);
   const settings = useGameStore((state) => state.settings);
   const updateSettings = useGameStore((state) => state.updateSettings);
 
   const toggleSound = () => {
-    const isMuted = !settings.effects && !settings.narration;
+    const isMuted = !settings.effects && !settings.narration && !settings.ambience;
     if (isMuted) {
       updateSettings({ effects: true, narration: true });
     } else {
-      updateSettings({ effects: false, narration: false });
+      updateSettings({ effects: false, narration: false, ambience: false });
     }
   };
 
-  const soundActive = settings.effects || settings.narration;
+  const soundActive = settings.effects || settings.narration || settings.ambience;
 
   return (
     <header className="top-bar">
       <div className="top-bar-left">
-        {currentScreen === 'game' ? (
-          <button
-            type="button"
-            className="nav-action-button"
-            onClick={() => {
-              audioController.stopAll();
-              openChapters();
-            }}
-            aria-label="Return to chapter selection"
-          >
-            <span className="arrow">←</span> Chapters
-          </button>
-        ) : (
           <button
             type="button"
             className="nav-action-button"
@@ -348,7 +320,6 @@ function TopBar({
           >
             <span className="arrow">←</span> Home
           </button>
-        )}
       </div>
 
       <div className="top-bar-branding">
@@ -358,7 +329,6 @@ function TopBar({
 
       <nav className="top-bar-controls" aria-label="Game controls">
         <LanguageToggle />
-        <NarrationStatus mutedOnly />
         <button
           type="button"
           className="header-icon-button"
@@ -371,12 +341,12 @@ function TopBar({
 
         <button
           type="button"
-          className="header-icon-button"
+          className="account-menu-trigger"
           onClick={onSettings}
           aria-label="Open settings"
-          title="Settings"
+          title="Account and settings"
         >
-          ⚙️
+          <span className="account-avatar" aria-hidden="true">{(member?.displayName || member?.email || "J").slice(0, 1).toUpperCase()}</span><span className="account-trigger-label">Account</span>
         </button>
       </nav>
     </header>

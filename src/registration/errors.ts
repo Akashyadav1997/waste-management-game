@@ -4,12 +4,12 @@ export function registrationErrorMessage(error: unknown, hi = false): string {
   switch (code) {
     case 'auth/configuration-not-found':
       return hi
-        ? 'Firebase Authentication का सेटअप नहीं मिला। प्रोग्राम व्यवस्थापक को Firebase में Authentication शुरू करके Anonymous साइन-इन चालू करना होगा। विवरण यहीं हैं; सेटअप के बाद फिर कोशिश करें। (auth/configuration-not-found)'
-        : 'Firebase Authentication is not configured for this project. The programme administrator needs to set up Authentication and enable Anonymous sign-in in Firebase Console. Your details are still here; retry after setup. (auth/configuration-not-found)';
+        ? 'Firebase Authentication का सेटअप नहीं मिला। प्रोग्राम व्यवस्थापक को Firebase में Authentication शुरू करके ईमेल/पासवर्ड साइन-इन चालू करना होगा। विवरण यहीं हैं; सेटअप के बाद फिर कोशिश करें। (auth/configuration-not-found)'
+        : 'Firebase Authentication is not configured for this project. The programme administrator needs to set up Authentication and enable Email/Password sign-in in Firebase Console. Your details are still here; retry after setup. (auth/configuration-not-found)';
     case 'auth/operation-not-allowed':
       return hi
-        ? 'Anonymous साइन-इन बंद है। व्यवस्थापक को Firebase Authentication में इसे चालू करना होगा। विवरण यहीं हैं; इसके बाद फिर कोशिश करें। (auth/operation-not-allowed)'
-        : 'Anonymous sign-in is disabled. The programme administrator needs to enable it in Firebase Authentication. Your details are still here; retry once it is enabled. (auth/operation-not-allowed)';
+        ? 'ईमेल/पासवर्ड साइन-इन बंद है। व्यवस्थापक को Firebase Authentication में इसे चालू करना होगा। विवरण यहीं हैं; इसके बाद फिर कोशिश करें। (auth/operation-not-allowed)'
+        : 'Email/Password sign-in is disabled. The programme administrator needs to enable it in Firebase Authentication. Your details are still here; retry once it is enabled. (auth/operation-not-allowed)';
     case 'permission-denied':
       return hi
         ? 'Firestore ने सहेजने की अनुमति नहीं दी। व्यवस्थापक को पंजीकरण के सुरक्षा नियम जाँचने होंगे। विवरण यहीं हैं। (permission-denied)'

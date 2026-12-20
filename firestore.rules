@@ -1,6 +1,30 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function verified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function approved() {
+      return verified()
+        && get(/databases/$(database)/documents/accessRequests/$(request.auth.uid)).data.status == 'approved'
+        && get(/databases/$(database)/documents/accessRequests/$(request.auth.uid)).data.email == request.auth.token.email;
+    }
+    function admin() { return verified() && request.auth.token.admin == true; }
+    match /accessRequests/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || admin());
+      allow list: if admin();
+      allow create: if verified() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'status', 'createdAt'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      // Only a trusted administrator can review requests. Clients cannot set claims.
+      allow update: if admin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedAt'])
+        && request.resource.data.status in ['approved', 'rejected', 'revoked']
+        && request.resource.data.reviewedAt == request.time;
+      allow delete: if false;
+    }
     // No unrelated rules existed in this checkout. Merge any deployed collection
     // rules into this file before deployment; do not replace them blindly.
     match /registrations/{registrationId} {
@@ -22,21 +46,21 @@ service cloud.firestore {
           && ((d.profession == 'Student' && text(d.school,150) && d.schoolType in ['MCD','Central','Private','Other'] && d.address == '' && d.area == '' && d.pinCode == '')
             || (d.profession != 'Student' && d.school == '' && d.schoolType == '' && text(d.address,250) && text(d.area,100) && d.pinCode is string && d.pinCode.matches('^[1-9][0-9]{5}$')));
       }
-      allow create: if request.auth != null && registrationId.matches('^[a-f0-9-]{36}$') && valid(request.resource.data);
+      allow create: if approved() && registrationId.matches('^[a-f0-9-]{36}$') && valid(request.resource.data);
       // A transaction may check its new random ID, or read its own committed retry.
-      allow get: if request.auth != null && (!exists(/databases/$(database)/documents/registrations/$(registrationId)) || resource.data.submitterUid == request.auth.uid);
+      allow get: if approved() && (!exists(/databases/$(database)/documents/registrations/$(registrationId)) || resource.data.submitterUid == request.auth.uid);
       allow list, update, delete: if false;
     }
     match /completions/{runId} {
-      allow get: if request.auth != null && (!exists(/databases/$(database)/documents/completions/$(runId)) || resource.data.submitterUid == request.auth.uid);
-      allow create: if request.auth != null
+      allow get: if approved() && (!exists(/databases/$(database)/documents/completions/$(runId)) || resource.data.submitterUid == request.auth.uid);
+      allow create: if approved()
         && runId.matches('^[a-f0-9-]{36}$')
         && request.resource.data.keys().hasAll(['registrationId','submitterUid','chapterCount','createdAt'])
         && request.resource.data.keys().hasOnly(['registrationId','submitterUid','chapterCount','createdAt'])
         && request.resource.data.registrationId is string
         && request.resource.data.registrationId.matches('^[a-f0-9-]{36}$')
         && request.resource.data.submitterUid == request.auth.uid
-        && request.resource.data.chapterCount is int && request.resource.data.chapterCount == 6
+        && request.resource.data.chapterCount is int && request.resource.data.chapterCount in [1, 2]
         && request.resource.data.createdAt is timestamp && request.resource.data.createdAt == request.time
         && getAfter(/databases/$(database)/documents/registrations/$(request.resource.data.registrationId)).data.submitterUid == request.auth.uid;
       allow list, update, delete: if false;

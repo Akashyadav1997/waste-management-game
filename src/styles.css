@@ -1964,3 +1964,34 @@ button:disabled {
 @media (max-width: 600px) {
   .registration-dialog .registration-submit { width: 100%; }
 }
+
+/* Account controls share the game's warm, quiet palette. */
+.account-menu-trigger { display: inline-flex; align-items: center; gap: 9px; padding: 5px 14px 5px 5px; border: 1px solid #d5dfcf; border-radius: 30px; background: #fffdf6; color: #214a38; font-weight: 700; cursor: pointer; }
+.account-avatar { display: inline-grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: #234e3b; color: #fff9e8; font-weight: 700; }
+.account-backdrop { background: rgba(20, 41, 32, .42); backdrop-filter: blur(5px); }
+.settings-panel { max-width: 480px; padding: 24px; background: #fffdf8; border-radius: 24px; max-height: calc(100dvh - 40px); }
+.settings-panel header { margin-bottom: 20px; }
+.settings-panel h2 { font-size: 1.35rem; margin: 3px 0 0; }
+.settings-eyebrow { margin: 0; font-size: .65rem; letter-spacing: .16em; color: #6b816d; font-weight: 800; }
+.member-profile { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 18px; background: #edf3e7; border: 1px solid #dce6d6; border-radius: 18px; margin-bottom: 12px; }
+.profile-avatar { width: 46px; height: 46px; font-size: 1.2rem; }
+.member-profile-copy { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.member-profile-copy > span { font-size: .8rem; overflow-wrap: anywhere; }
+.member-badge { color: #37734b; font-weight: 700; margin-top: 4px; }
+.member-id { width: 100%; color: #58705e; font-size: .75rem; }
+.member-id summary, .settings-advanced summary { cursor: pointer; padding: 6px 0; }
+.member-id code { display: block; overflow-wrap: anywhere; margin-top: 6px; user-select: all; }
+.settings-panel .setting-row { padding: 11px 0; border-color: #e8ecdf; }
+.settings-panel .setting-row small { display: block; margin-top: 3px; }
+.settings-advanced { margin-top: 12px; font-size: .85rem; color: #536b58; }
+.settings-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #dce6d6; padding-top: 18px; margin-top: 18px; font-size: .75rem; color: #6b7f6d; }
+.account-signout { border: 1px solid #e6cebe; background: #fff3e9; color: #87442d; padding: 10px 18px; border-radius: 12px; font-weight: 700; cursor: pointer; }
+.account-signout:disabled { opacity: .6; cursor: wait; }
+.top-bar { border-bottom: 1px solid #dfe5d5; box-shadow: 0 3px 18px #173b2d08; }
+.intro-card { background: #fffdf5f5; box-shadow: 0 16px 48px #173b2d24; }
+@media (max-width: 600px) {
+  .account-trigger-label { display: none; }
+  .account-menu-trigger { padding: 3px; }
+  .settings-panel { padding: 20px; }
+  .settings-panel .language-toggle button { padding: 7px 10px; }
+}

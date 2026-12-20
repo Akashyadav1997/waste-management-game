@@ -10,7 +10,7 @@
     "lint": "eslint .",
     "test": "vitest run --config vitest.config.ts",
     "test:watch": "vitest --config vitest.config.ts",
-    "verify:browser": "node scripts/verify-browser.mjs",
+    "verify:browser": "firebase emulators:exec --only auth,firestore --project demo-jyoti \"node scripts/verify-shop-browser.mjs\"",
     "narration:generate": "node scripts/generate-narration.mjs",
     "test:narration-generator": "node --test scripts/generate-narration.test.mjs",
     "test:registration:rules": "firebase emulators:exec --only auth,firestore --project demo-jyoti \"node scripts/test-registration-emulator.mjs\""
